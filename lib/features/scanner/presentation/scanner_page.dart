@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:google_mlkit_image_labeling/google_mlkit_image_labeling.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/page_parts.dart';
 import '../../../shared/models/waste_data.dart';
@@ -22,6 +23,8 @@ class _ScannerPageState extends State<ScannerPage> {
   String category = 'Plastic';
   String? image;
   bool busy = false;
+  String? suggestion;
+  double? confidence;
 
   Future<void> pick(ImageSource source) async {
     setState(() => busy = true);
@@ -31,7 +34,14 @@ class _ScannerPageState extends State<ScannerPage> {
         imageQuality: 75,
         maxWidth: 1400,
       );
-      if (mounted && file != null) setState(() => image = file.path);
+      if (mounted && file != null) {
+        setState(() {
+          image = file.path;
+          suggestion = null;
+          confidence = null;
+        });
+        await classify(file.path);
+      }
     } catch (_) {
       if (mounted) {
         showMessage(
@@ -42,6 +52,66 @@ class _ScannerPageState extends State<ScannerPage> {
     } finally {
       if (mounted) setState(() => busy = false);
     }
+  }
+
+  Future<void> classify(String path) async {
+    final labeler = ImageLabeler(
+      options: ImageLabelerOptions(confidenceThreshold: 0.35),
+    );
+    try {
+      final labels = await labeler.processImage(InputImage.fromFilePath(path));
+      final ranked =
+          labels
+              .map(
+                (label) => (
+                  category: _categoryFor(label.label),
+                  score: label.confidence,
+                ),
+              )
+              .where((entry) => entry.category != null)
+              .toList()
+            ..sort((a, b) => b.score.compareTo(a.score));
+      if (!mounted) return;
+      if (ranked.isNotEmpty) {
+        final top = ranked.first;
+        setState(() {
+          category = top.category!;
+          suggestion = top.category;
+          confidence = top.score;
+        });
+      } else {
+        setState(() => suggestion = 'No material match');
+      }
+    } catch (_) {
+      if (mounted) setState(() => suggestion = 'Could not analyze photo');
+    } finally {
+      await labeler.close();
+    }
+  }
+
+  String? _categoryFor(String label) {
+    final value = label.toLowerCase();
+    if (['bottle', 'plastic', 'packaging', 'container'].any(value.contains)) {
+      return 'Plastic';
+    }
+    if (['paper', 'cardboard', 'carton', 'book'].any(value.contains)) {
+      return 'Paper';
+    }
+    if (['glass', 'jar', 'drinking glass'].any(value.contains)) return 'Glass';
+    if (['metal', 'can', 'aluminum', 'tin'].any(value.contains)) return 'Metal';
+    if ([
+      'food',
+      'fruit',
+      'vegetable',
+      'plant',
+      'organic',
+    ].any(value.contains)) {
+      return 'Organic';
+    }
+    if (['battery', 'electronic', 'computer', 'phone'].any(value.contains)) {
+      return 'Electronics';
+    }
+    return null;
   }
 
   @override
@@ -103,6 +173,13 @@ class _ScannerPageState extends State<ScannerPage> {
           ),
         const SizedBox(height: 24),
         Text('Confirm material', style: Theme.of(context).textTheme.titleLarge),
+        if (suggestion != null)
+          Text(
+            suggestion == 'No material match' ||
+                    suggestion == 'Could not analyze photo'
+                ? suggestion!
+                : 'Suggested: $suggestion (${(confidence! * 100).round()}%). Please confirm the material below.',
+          ),
         const Text('Choose the category that best fits your item.'),
         const SizedBox(height: 12),
         Wrap(

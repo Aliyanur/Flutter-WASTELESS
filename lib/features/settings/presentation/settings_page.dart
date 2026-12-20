@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../../../core/widgets/page_parts.dart';
 import '../../../shared/providers/demo_auth_provider.dart';
 import '../../../shared/providers/preferences_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import '../../../shared/services/reminder_service.dart';
 
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
@@ -21,6 +23,43 @@ class SettingsPage extends ConsumerWidget {
             value: ref.watch(settingsProvider) == ThemeMode.dark,
             onChanged: (value) =>
                 ref.read(settingsProvider.notifier).setDark(value),
+          ),
+        ),
+        Card(
+          child: FutureBuilder<bool>(
+            future: SharedPreferences.getInstance().then(
+              (p) => p.getBool('daily_reminder') ?? false,
+            ),
+            builder: (context, snapshot) => SwitchListTile(
+              title: const Text('Daily sorting reminder'),
+              subtitle: const Text('A local reminder every day at 6:00 PM'),
+              value: snapshot.data ?? false,
+              onChanged: snapshot.connectionState != ConnectionState.done
+                  ? null
+                  : (value) async {
+                      final prefs = await SharedPreferences.getInstance();
+                      if (value) {
+                        final allowed = await ReminderService.instance
+                            .enableDaily();
+                        if (!allowed && context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Allow notifications in system settings to enable the reminder.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                      } else {
+                        await ReminderService.instance.disable();
+                      }
+                      await prefs.setBool('daily_reminder', value);
+                      if (context.mounted) {
+                        (context as Element).markNeedsBuild();
+                      }
+                    },
+            ),
           ),
         ),
         FeatureTile(
