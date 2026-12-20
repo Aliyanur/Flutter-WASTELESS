@@ -44,8 +44,6 @@ if(n===18)h=title('Your profile')+'<div class="card row"><span class="avatar">A<
 if(n===19)h=back(18)+title('Settings')+'<div class="card"><strong>Appearance</strong><p><label><input type="checkbox" '+(dark?'checked':'')+' onchange="dark=!dark;render()"> Dark theme</label></p></div>'+['Account settings','Notifications','Language','Privacy','Help & Support','About WASTELESS'].map(x=>'<button class="card full" style="text-align:left" onclick="setting(this.textContent)">'+x+' ›</button>').join('')+btn('Log out',4,'out full');
 let nav=n>=8&&![10,12,13,14,17,19].includes(n)?'<nav class="nav">'+navNames.map((x,i)=>'<button class="'+(navIds[i]===n?'active':'')+'" onclick="go('+navIds[i]+')"><i>'+symbols[i]+'</i>'+x+'</button>').join('')+'</nav>':'';
 screen.innerHTML='<div class="phone '+(dark?'dark':'')+'"><div class="status"><span>9:41</span><span>▰ ▴ ▰</span></div><div class="content">'+h+'</div>'+nav+'</div>';
-document.querySelector('#caption').textContent=String(n+1).padStart(2,'0')+' / '+names[n];
-document.querySelectorAll('.index-btn').forEach((b,i)=>b.classList.toggle('active',i===n));
 }
 function notice(t){let old=document.querySelector('#toast');if(old)old.remove();let e=document.createElement('div');e.id='toast';e.className='notice';e.textContent=t;document.querySelector('.content').prepend(e);setTimeout(()=>e.remove(),3500)}
 function points(){return records.reduce((sum,r)=>sum+({Reuse:15,Recycle:10,Dispose:5}[r.action]||0),0)+Array.from(challengeDone).reduce((sum,c)=>sum+(c.startsWith('Reuse')?20:50),0)}
@@ -56,7 +54,6 @@ function saveAction(){records.push({category,action:selectedAction});saved=true;
 function completeChallenge(id){challengeDone.add(id);render();notice('Challenge completed in this prototype.')}
 function completeIdea(){records.push({category:ideas[ideaIndex][1],action:'Reuse'});saved=true;completed=true;render();notice('Project added to history.')}
 function setting(t){notice(t+' · settings preview')}
-document.querySelector('#index').innerHTML=names.map((x,i)=>'<button class="index-btn" onclick="go('+i+')">'+String(i+1).padStart(2,'0')+' &nbsp; '+x+'</button>').join('');
 const originalFilter=setFilter;
 setFilter=function(x){if(current===9){category=x}else{filter=x;if(current===15)period=x}render()};
 filter=current===9?category:'All';render();
