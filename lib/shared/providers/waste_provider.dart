@@ -26,6 +26,8 @@ class WasteStore extends Notifier<WasteData> {
     state.copy(records: state.records.where((r) => r.id != id).toList()),
   );
   Future<void> rename(String name) => _save(state.copy(name: name));
+  Future<void> setAvatar(String? path) =>
+      _save(state.copy(avatarPath: path, removeAvatar: path == null));
   Future<void> favorite(String id) => _save(
     state.copy(
       favorites: state.favorites.contains(id)

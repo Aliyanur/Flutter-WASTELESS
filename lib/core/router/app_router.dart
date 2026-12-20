@@ -28,7 +28,11 @@ abstract final class AppRouter {
         routes: [
           GoRoute(path: '/home', builder: (_, _) => const HomePage()),
           GoRoute(path: '/scanner', builder: (_, _) => const ScannerPage()),
-          GoRoute(path: '/ideas', builder: (_, _) => const IdeasPage()),
+          GoRoute(
+            path: '/ideas',
+            builder: (_, state) =>
+                IdeasPage(initialCategory: state.extra as String?),
+          ),
           GoRoute(
             path: '/challenges',
             builder: (_, _) => const ChallengesPage(),

@@ -51,11 +51,13 @@ class WasteRecord {
 class WasteData {
   const WasteData({
     this.name = 'Eco explorer',
+    this.avatarPath,
     this.records = const [],
     this.favorites = const [],
     this.rewards = const {},
   });
   final String name;
+  final String? avatarPath;
   final List<WasteRecord> records;
   final List<String> favorites;
   final Map<String, int> rewards;
@@ -64,17 +66,21 @@ class WasteData {
       rewards.values.fold(0, (sum, value) => sum + value);
   WasteData copy({
     String? name,
+    String? avatarPath,
+    bool removeAvatar = false,
     List<WasteRecord>? records,
     List<String>? favorites,
     Map<String, int>? rewards,
   }) => WasteData(
     name: name ?? this.name,
+    avatarPath: removeAvatar ? null : avatarPath ?? this.avatarPath,
     records: records ?? this.records,
     favorites: favorites ?? this.favorites,
     rewards: rewards ?? this.rewards,
   );
   String encode() => jsonEncode({
     'name': name,
+    'avatarPath': avatarPath,
     'records': records.map((r) => r.toJson()).toList(),
     'favorites': favorites,
     'rewards': rewards,
@@ -83,6 +89,7 @@ class WasteData {
     final j = jsonDecode(value) as Map<String, dynamic>;
     return WasteData(
       name: j['name'] as String,
+      avatarPath: j['avatarPath'] as String?,
       records: (j['records'] as List)
           .map((r) => WasteRecord.fromJson(r as Map<String, dynamic>))
           .toList(),

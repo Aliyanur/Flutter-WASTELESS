@@ -3,7 +3,7 @@ import 'package:wasteless/shared/widgets/localized_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/widgets/page_parts.dart';
-import '../../../shared/providers/demo_auth_provider.dart';
+import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/providers/preferences_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../shared/services/reminder_service.dart';
@@ -142,7 +142,7 @@ class SettingsPage extends ConsumerWidget {
           title: 'Log out',
           subtitle: 'Sign out of your WASTELESS account',
           onTap: () async {
-            await ref.read(demoAuthProvider.notifier).signOut();
+            await ref.read(authProvider.notifier).signOut();
             if (context.mounted) context.go('/auth');
           },
         ),

@@ -83,7 +83,8 @@ const ideas = [
 ];
 
 class IdeasPage extends ConsumerStatefulWidget {
-  const IdeasPage({super.key});
+  const IdeasPage({super.key, this.initialCategory});
+  final String? initialCategory;
   @override
   ConsumerState<IdeasPage> createState() => _IdeasPageState();
 }
@@ -91,6 +92,21 @@ class IdeasPage extends ConsumerStatefulWidget {
 class _IdeasPageState extends ConsumerState<IdeasPage> {
   String query = '', category = 'All';
   bool favoritesOnly = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialCategory != null &&
+        [
+          'Plastic',
+          'Glass',
+          'Textile',
+          'Paper',
+        ].contains(widget.initialCategory)) {
+      category = widget.initialCategory!;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final favorites = ref.watch(wasteProvider).favorites;

@@ -142,10 +142,22 @@ class HomePage extends ConsumerWidget {
           const SizedBox(height: 16),
           Text('Explore more', style: Theme.of(context).textTheme.titleLarge),
           FeatureTile(
+            icon: Icons.menu_book_outlined,
+            title: 'Recycling guide',
+            subtitle: 'Check how to prepare each material',
+            onTap: () => context.push('/guide'),
+          ),
+          FeatureTile(
             icon: Icons.eco_outlined,
             title: 'Second Life ideas',
             subtitle: 'Creative reuse projects',
             onTap: () => context.go('/ideas'),
+          ),
+          FeatureTile(
+            icon: Icons.flag_outlined,
+            title: 'Challenges',
+            subtitle: 'Practical steps and Eco Points',
+            onTap: () => context.go('/challenges'),
           ),
           FeatureTile(
             icon: Icons.map_outlined,

@@ -4,22 +4,20 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Firebase email/password account state for the signed-in user.
-final demoAuthProvider = NotifierProvider<DemoAuthStore, DemoUser?>(
-  DemoAuthStore.new,
-);
+final authProvider = NotifierProvider<AuthStore, AppUser?>(AuthStore.new);
 
-class DemoUser {
-  const DemoUser({required this.email, required this.displayName});
+class AppUser {
+  const AppUser({required this.email, required this.displayName});
 
   final String email;
   final String displayName;
 }
 
-class DemoAuthStore extends Notifier<DemoUser?> {
+class AuthStore extends Notifier<AppUser?> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   @override
-  DemoUser? build() {
+  AppUser? build() {
     final subscription = _auth.authStateChanges().listen((user) {
       state = _fromFirebase(user);
     });
@@ -27,7 +25,7 @@ class DemoAuthStore extends Notifier<DemoUser?> {
     return _fromFirebase(_auth.currentUser);
   }
 
-  Future<DemoUser> register({
+  Future<AppUser> register({
     required String name,
     required String email,
     required String password,
@@ -46,7 +44,7 @@ class DemoAuthStore extends Notifier<DemoUser?> {
     return user;
   }
 
-  Future<DemoUser> signIn({
+  Future<AppUser> signIn({
     required String email,
     required String password,
   }) async {
@@ -74,9 +72,9 @@ class DemoAuthStore extends Notifier<DemoUser?> {
     state = _fromFirebase(_auth.currentUser);
   }
 
-  DemoUser? _fromFirebase(User? user) {
+  AppUser? _fromFirebase(User? user) {
     if (user == null) return null;
-    return DemoUser(
+    return AppUser(
       email: user.email ?? '',
       displayName: user.displayName?.trim().isNotEmpty == true
           ? user.displayName!.trim()

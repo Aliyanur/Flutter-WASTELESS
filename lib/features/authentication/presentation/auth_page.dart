@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../core/widgets/page_parts.dart';
-import '../../../shared/providers/demo_auth_provider.dart';
+import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/providers/waste_provider.dart';
 
 enum _AuthMode { signIn, register }
@@ -39,7 +39,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _busy = true);
     try {
-      final auth = ref.read(demoAuthProvider.notifier);
+      final auth = ref.read(authProvider.notifier);
       final user = _mode == _AuthMode.register
           ? await auth.register(
               name: _nameController.text,
@@ -213,7 +213,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     setState(() => _busy = true);
     try {
       await ref
-          .read(demoAuthProvider.notifier)
+          .read(authProvider.notifier)
           .sendPasswordResetEmail(_emailController.text);
       if (mounted) showMessage(context, 'Password reset email sent.');
     } catch (_) {

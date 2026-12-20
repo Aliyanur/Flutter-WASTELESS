@@ -9,9 +9,10 @@ import '../../../core/widgets/page_parts.dart';
 import '../../../shared/models/waste_data.dart';
 
 class ScanDraft {
-  const ScanDraft(this.category, this.image);
+  const ScanDraft(this.category, this.image, {this.detectedAs});
   final String category;
   final String? image;
+  final String? detectedAs;
 }
 
 class ScannerPage extends StatefulWidget {
@@ -26,6 +27,7 @@ class _ScannerPageState extends State<ScannerPage> {
   bool busy = false;
   String? suggestion;
   bool resultOpened = false;
+  String? invalidPhotoMessage;
 
   Future<void> pick(ImageSource source) async {
     setState(() => busy = true);
@@ -40,6 +42,7 @@ class _ScannerPageState extends State<ScannerPage> {
           image = file.path;
           suggestion = null;
           resultOpened = false;
+          invalidPhotoMessage = null;
         });
         await classify(file.path);
       }
@@ -63,16 +66,18 @@ class _ScannerPageState extends State<ScannerPage> {
       final labels = await labeler.processImage(InputImage.fromFilePath(path));
       final scores = <String, double>{};
       final confidentScores = <String, double>{};
+      String? detectedLabel;
       for (final label in labels) {
         final match = _categoryFor(label.label);
         if (match == null) continue;
         final (material, weight) = match;
+        detectedLabel ??= label.label;
         scores.update(
           material,
           (score) => score + label.confidence * weight,
           ifAbsent: () => label.confidence * weight,
         );
-        if (weight >= 0.9 && label.confidence >= 0.45) {
+        if (weight >= 0.55 && label.confidence >= 0.60) {
           confidentScores.update(
             material,
             (score) => score + label.confidence * weight,
@@ -97,20 +102,27 @@ class _ScannerPageState extends State<ScannerPage> {
             category = detected;
             suggestion = detected;
             resultOpened = true;
+            invalidPhotoMessage = null;
           });
-          context.push('/result', extra: ScanDraft(detected, path));
+          context.push(
+            '/result',
+            extra: ScanDraft(detected, path, detectedAs: detectedLabel),
+          );
         }
       } else {
-        setState(
-          () => suggestion = 'No clear material match. Please choose below.',
-        );
+        setState(() {
+          suggestion = 'This photo does not clearly show a reusable item.';
+          invalidPhotoMessage =
+              'Try a closer, well-lit photo of one item, or choose a category manually.';
+        });
       }
     } catch (_) {
       if (mounted) {
-        setState(
-          () =>
-              suggestion = 'Could not analyze photo. Choose a material below.',
-        );
+        setState(() {
+          suggestion = 'This photo could not be analyzed.';
+          invalidPhotoMessage =
+              'Try another image or choose a category manually.';
+        });
       }
     } finally {
       await labeler.close();
@@ -173,8 +185,11 @@ class _ScannerPageState extends State<ScannerPage> {
     ].any(value.contains)) {
       return ('Textile', 0.9);
     }
-    if (value == 'bottle' || value == 'container' || value == 'jar') {
-      return ('Plastic', 0.35);
+    if (value == 'bottle' || value == 'plastic bottle') {
+      return ('Plastic', 0.55);
+    }
+    if (value == 'jar' || value == 'container') {
+      return ('Plastic', 0.4);
     }
     if (['packaging', 'wrapper'].any(value.contains)) {
       return ('Plastic', 0.45);
@@ -192,7 +207,7 @@ class _ScannerPageState extends State<ScannerPage> {
       children: [
         const PageHeading(
           'Scan your waste',
-          'Take a photo or select a material manually.',
+          'Photograph one item. We’ll identify it and suggest the next step.',
         ),
         ClipRRect(
           borderRadius: BorderRadius.circular(24),
@@ -221,33 +236,60 @@ class _ScannerPageState extends State<ScannerPage> {
         const SizedBox(height: 12),
         if (busy)
           const LinearProgressIndicator()
-        else
-          Wrap(
-            spacing: 8,
+        else ...[
+          Row(
             children: [
-              FilledButton.icon(
-                onPressed: () => pick(ImageSource.camera),
-                icon: const Icon(Icons.camera_alt),
-                label: const Text('Camera'),
-              ),
-              OutlinedButton.icon(
-                onPressed: () => pick(ImageSource.gallery),
-                icon: const Icon(Icons.photo_library_outlined),
-                label: const Text('Gallery'),
-              ),
-              if (image != null)
-                TextButton(
-                  onPressed: () => setState(() => image = null),
-                  child: const Text('Remove'),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: () => pick(ImageSource.camera),
+                  icon: const Icon(Icons.camera_alt_outlined, size: 22),
+                  label: const Text('Open camera'),
                 ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => pick(ImageSource.gallery),
+                  icon: const Icon(Icons.photo_library_outlined, size: 22),
+                  label: const Text('Choose photo'),
+                ),
+              ),
             ],
           ),
+          if (image != null)
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton.icon(
+                onPressed: () => setState(() {
+                  image = null;
+                  suggestion = null;
+                  invalidPhotoMessage = null;
+                  resultOpened = false;
+                }),
+                icon: const Icon(Icons.close),
+                label: const Text('Remove photo'),
+              ),
+            ),
+        ],
         const SizedBox(height: 24),
+        if (invalidPhotoMessage != null)
+          Card(
+            color: Theme.of(context).colorScheme.errorContainer,
+            child: ListTile(
+              leading: Icon(
+                Icons.image_not_supported_outlined,
+                color: Theme.of(context).colorScheme.onErrorContainer,
+                size: 30,
+              ),
+              title: Text(suggestion!),
+              subtitle: Text(invalidPhotoMessage!),
+              isThreeLine: true,
+            ),
+          ),
         Text('Confirm material', style: Theme.of(context).textTheme.titleLarge),
-        if (suggestion != null)
+        if (suggestion != null && invalidPhotoMessage == null)
           Text(
-            suggestion!.startsWith('No clear') ||
-                    suggestion!.startsWith('Could not analyze')
+            invalidPhotoMessage != null
                 ? suggestion!
                 : resultOpened
                 ? 'Detected: $suggestion. Recommendations are ready; you can change the material on the next screen.'

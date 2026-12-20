@@ -38,6 +38,99 @@ const _ru = <String, String>{
   'Find a reuse idea': 'Найти идею повторного использования',
   'Show sorting instructions': 'Показать правила сортировки',
   'Show safe disposal advice': 'Показать безопасный способ утилизации',
+  'Open camera': 'Открыть камеру',
+  'Choose photo': 'Выбрать фото',
+  'Remove photo': 'Удалить фото',
+  'Photograph one item. We’ll identify it and suggest the next step.':
+      'Сфотографируйте один предмет. Мы определим его и предложим следующий шаг.',
+  'This photo does not clearly show a reusable item.':
+      'На фото не удалось чётко распознать предмет для сортировки.',
+  'Try a closer, well-lit photo of one item, or choose a category manually.':
+      'Сделайте более чёткое фото одного предмета при хорошем освещении или выберите категорию вручную.',
+  'This photo could not be analyzed.': 'Не удалось проанализировать фото.',
+  'Try another image or choose a category manually.':
+      'Попробуйте другое фото или выберите категорию вручную.',
+  'Active': 'Активные',
+  'Completed': 'Завершённые',
+  'Complete challenge': 'Завершить задание',
+  'Reuse one container': 'Повторно используйте контейнер',
+  'Sort food scraps': 'Отсортируйте пищевые отходы',
+  'Sort five paper items': 'Отсортируйте пять бумажных предметов',
+  'Give one item a second life': 'Дайте одной вещи вторую жизнь',
+  'Daily · +20 Eco Points': 'Ежедневное · +20 Eco Points',
+  'Daily · +15 Eco Points': 'Ежедневное · +15 Eco Points',
+  'Weekly · +50 Eco Points': 'Еженедельное · +50 Eco Points',
+  'Weekly · +40 Eco Points': 'Еженедельное · +40 Eco Points',
+  'Follow the steps, complete a small action and collect Eco Points.':
+      'Выполните небольшое действие по шагам и получите Eco Points.',
+  'Your completed challenges will appear here.':
+      'Здесь появятся завершённые задания.',
+  'Could not save progress. Try again.':
+      'Не удалось сохранить прогресс. Попробуйте ещё раз.',
+  'Take profile photo': 'Сделать фото профиля',
+  'Choose from gallery': 'Выбрать из галереи',
+  'Remove profile photo': 'Удалить фото профиля',
+  'Change profile photo': 'Изменить фото профиля',
+  'Items tracked': 'Добавлено предметов',
+  'Items reused': 'Повторно использовано',
+  'Items recycled': 'Отправлено на переработку',
+  'Saved ideas': 'Идей в избранном',
+  'Could not save the profile photo. Try again.':
+      'Не удалось сохранить фото профиля. Попробуйте ещё раз.',
+  'Choose a clean container you already have and use it again.':
+      'Возьмите чистый контейнер, который уже есть дома, и используйте его снова.',
+  'Rinse a jar, bottle or food container.':
+      'Промойте банку, бутылку или пищевой контейнер.',
+  'Use it to store food, stationery or small household items.':
+      'Храните в нём продукты, канцелярию или мелкие бытовые вещи.',
+  'Log the reuse in Scan or Waste history.':
+      'Запишите повторное использование в сканере или истории отходов.',
+  'Keep food scraps separate so they can be composted where accepted.':
+      'Собирайте пищевые отходы отдельно для компостирования, если его принимают.',
+  'Use a small container for fruit and vegetable scraps.':
+      'Собирайте очистки фруктов и овощей в небольшой контейнер.',
+  'Keep plastic and other packaging out of it.':
+      'Не кладите туда пластик и другую упаковку.',
+  'Check whether your local service accepts food waste.':
+      'Проверьте, принимает ли местная служба пищевые отходы.',
+  'Prepare a small batch of clean paper or cardboard for collection.':
+      'Подготовьте к сбору небольшую партию чистой бумаги или картона.',
+  'Collect five clean paper or cardboard items.':
+      'Соберите пять чистых бумажных предметов или изделий из картона.',
+  'Remove food and plastic wrapping.':
+      'Уберите остатки еды и пластиковую упаковку.',
+  'Keep the items dry and flatten boxes.':
+      'Сохраните предметы сухими и сложите коробки.',
+  'Confirm local collection rules before putting them out.':
+      'Перед сдачей уточните местные правила приёма.',
+  'Repair, donate or creatively reuse one item instead of throwing it away.':
+      'Почините, отдайте или повторно используйте вещь вместо того, чтобы выбрасывать.',
+  'Choose an item that is still safe to use.':
+      'Выберите вещь, которой ещё безопасно пользоваться.',
+  'Clean it, repair it, donate it or follow a Second Life idea.':
+      'Очистите или почините её, отдайте кому-нибудь либо используйте идею из раздела «Вторая жизнь».',
+  'Mark the project complete in the ideas section.':
+      'Отметьте выполнение проекта в разделе идей.',
+  'Come back for the next challenges.': 'Возвращайтесь за новыми заданиями.',
+  'You’re all caught up for this period. Come back for the next challenges.':
+      'На этот период заданий больше нет. Возвращайтесь за новыми.',
+  'Points to next level': 'до следующего уровня',
+  'Empty and rinse the container. Check whether this plastic type is accepted locally.':
+      'Опорожните и промойте контейнер. Проверьте, принимают ли такой пластик в вашем районе.',
+  'Keep paper clean and dry. Flatten cardboard before collection.':
+      'Сохраняйте бумагу сухой и чистой. Перед сдачей сложите картон.',
+  'Use a bottle and jar collection point. Keep ceramics and mirrors separate.':
+      'Сдайте бутылки и банки в пункт приёма стекла. Керамику и зеркала сдавайте отдельно.',
+  'Empty cans and check local rules for foil and small metal items.':
+      'Опорожните банки и уточните правила приёма фольги и мелких металлических предметов.',
+  'Use your local food waste or compost collection if available.':
+      'Воспользуйтесь местным сбором пищевых отходов или компостированием, если они доступны.',
+  'Donate clean wearable clothes or turn worn cotton into cleaning cloths.':
+      'Отдайте чистую одежду в хорошем состоянии или сделайте из старого хлопка салфетки.',
+  'Take electronics to a designated e-waste point. Do not put batteries in household bins.':
+      'Сдайте электронику в специальный пункт. Не выбрасывайте батарейки в бытовой мусор.',
+  'Check the local guide before disposing. Reuse the item if it is still safe and useful.':
+      'Перед утилизацией проверьте местные правила. Если вещь безопасна и полезна, используйте её снова.',
   'See recommendations': 'Посмотреть рекомендации',
   'Confirm material': 'Подтвердите материал',
   'Choose the category that best fits your item.':

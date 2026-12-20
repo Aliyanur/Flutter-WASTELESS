@@ -2,7 +2,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:wasteless/shared/widgets/localized_text.dart';
 import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../../../shared/providers/demo_auth_provider.dart';
+import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/providers/preferences_provider.dart';
 
 class SplashPage extends ConsumerWidget {
@@ -10,7 +10,7 @@ class SplashPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final signedIn = ref.watch(demoAuthProvider) != null;
+    final signedIn = ref.watch(authProvider) != null;
     return Scaffold(
       body: SafeArea(
         child: Center(

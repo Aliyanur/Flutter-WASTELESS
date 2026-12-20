@@ -59,6 +59,7 @@ class _GuidePageState extends State<GuidePage> {
         ))
           Card(
             child: ExpansionTile(
+              initiallyExpanded: widget.initialCategory == entry.key,
               leading: Icon(categoryIcon(entry.key)),
               title: Text(entry.key),
               children: [

@@ -16,13 +16,19 @@ class ResultPage extends ConsumerStatefulWidget {
   ConsumerState<ResultPage> createState() => _ResultPageState();
 }
 
+String _recommendedAction(String category) => switch (category) {
+  'Textile' => 'Reuse',
+  'Electronics' || 'Other' => 'Dispose',
+  _ => 'Recycle',
+};
+
 class _ResultPageState extends ConsumerState<ResultPage> {
-  String action = 'Reuse';
+  late String action = _recommendedAction(widget.draft.category);
   late String category = widget.draft.category;
   bool saving = false;
   bool editingMaterial = false;
   late final TextEditingController name = TextEditingController(
-    text: '${widget.draft.category} item',
+    text: widget.draft.detectedAs ?? '${widget.draft.category} item',
   );
   @override
   void dispose() {
@@ -87,6 +93,11 @@ class _ResultPageState extends ConsumerState<ResultPage> {
             size: 72,
             color: Theme.of(context).colorScheme.primary,
           ),
+        if (widget.draft.detectedAs != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 8),
+            child: Text('Photo looks like: ${widget.draft.detectedAs}'),
+          ),
         const SizedBox(height: 16),
         TextField(
           controller: name,
@@ -124,8 +135,12 @@ class _ResultPageState extends ConsumerState<ResultPage> {
                           selected: category == material,
                           onSelected: (_) {
                             final oldDefault = '$category item';
+                            final oldAction = _recommendedAction(category);
                             setState(() {
                               category = material;
+                              if (action == oldAction) {
+                                action = _recommendedAction(material);
+                              }
                               if (name.text == oldDefault) {
                                 name.text = '$material item';
                               }
@@ -139,37 +154,48 @@ class _ResultPageState extends ConsumerState<ResultPage> {
           ),
         ),
         const SizedBox(height: 20),
-        Text('Choose an action', style: Theme.of(context).textTheme.titleLarge),
-        RadioGroup<String>(
-          groupValue: action,
-          onChanged: (v) {
-            if (v != null) setState(() => action = v);
-          },
-          child: Column(
-            children: [
-              for (final a in actions)
-                RadioListTile<String>(
-                  value: a,
-                  title: Text(a),
-                  subtitle: Text(switch (a) {
-                    'Reuse' => 'Give this item another purpose.',
-                    'Recycle' =>
-                      'Prepare it according to local collection rules.',
-                    _ => 'Use an appropriate disposal service.',
-                  }),
-                ),
-            ],
-          ),
-        ),
         Text(
-          action == 'Reuse'
-              ? 'Browse ideas for a second life.'
-              : 'Check the recycling guide and your local collector before disposing of this item.',
+          'Recommended next step',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        Card(
+          child: ListTile(
+            leading: CircleAvatar(
+              backgroundColor: Theme.of(context).colorScheme.primaryContainer,
+              child: Icon(
+                action == 'Reuse'
+                    ? Icons.replay
+                    : action == 'Recycle'
+                    ? Icons.recycling
+                    : Icons.location_on_outlined,
+              ),
+            ),
+            title: Text(action),
+            subtitle: Text(switch (category) {
+              'Plastic' =>
+                'Empty and rinse the container. Check whether this plastic type is accepted locally.',
+              'Paper' =>
+                'Keep paper clean and dry. Flatten cardboard before collection.',
+              'Glass' =>
+                'Use a bottle and jar collection point. Keep ceramics and mirrors separate.',
+              'Metal' =>
+                'Empty cans and check local rules for foil and small metal items.',
+              'Organic' =>
+                'Use your local food waste or compost collection if available.',
+              'Textile' =>
+                'Donate clean wearable clothes or turn worn cotton into cleaning cloths.',
+              'Electronics' =>
+                'Take electronics to a designated e-waste point. Do not put batteries in household bins.',
+              _ =>
+                'Check the local guide before disposing. Reuse the item if it is still safe and useful.',
+            }),
+            isThreeLine: true,
+          ),
         ),
         FilledButton.icon(
           onPressed: () => context.push(
             action == 'Reuse' ? '/ideas' : '/guide',
-            extra: action == 'Reuse' ? null : category,
+            extra: category == 'Other' ? null : category,
           ),
           icon: Icon(
             action == 'Reuse'
