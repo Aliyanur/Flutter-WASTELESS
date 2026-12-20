@@ -1,0 +1,44 @@
+name: Publish WASTELESS preview to GitHub Pages
+
+on:
+  push:
+    branches: [nurai]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Prepare static preview
+        run: |
+          mkdir -p dist/design dist/assets/images
+          cp design/index.html design/style.css design/prototype.js design/.nojekyll dist/design/
+          cp assets/images/*.jpg dist/assets/images/
+          cat > dist/index.html <<'EOF'
+          <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="refresh" content="0;url=design/index.html"><title>WASTELESS preview</title></head><body><p><a href="design/index.html">Open the WASTELESS interactive preview</a></p></body></html>
+          EOF
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

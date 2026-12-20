@@ -14,11 +14,13 @@ class Idea {
     this.minutes,
     this.description,
     this.materials,
-    this.steps,
-  );
+    this.steps, {
+    required this.imageAsset,
+  });
   final String id, title, category, description, materials;
   final int minutes;
   final List<String> steps;
+  final String imageAsset;
 }
 
 const ideas = [
@@ -34,6 +36,7 @@ const ideas = [
       'Make drainage holes in the base.',
       'Add soil and plant.',
     ],
+    imageAsset: 'assets/images/bottle_planter.jpg',
   ),
   Idea(
     'jar',
@@ -47,6 +50,7 @@ const ideas = [
       'Write a label for its contents.',
       'Fill with small dry items.',
     ],
+    imageAsset: 'assets/images/jar_organizer.jpg',
   ),
   Idea(
     'cloth',
@@ -60,6 +64,7 @@ const ideas = [
       'Cut the fabric into squares.',
       'Wash the cloths after use.',
     ],
+    imageAsset: 'assets/images/cleaning_cloths.jpg',
   ),
   Idea(
     'tray',
@@ -73,6 +78,7 @@ const ideas = [
       'Cover rough edges with tape.',
       'Place stationery inside.',
     ],
+    imageAsset: 'assets/images/cardboard_tray.jpg',
   ),
 ];
 
@@ -130,11 +136,41 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
           if (visible.isEmpty)
             const Text('No matching ideas. Try another filter.'),
           for (final i in visible)
-            FeatureTile(
-              icon: categoryIcon(i.category),
-              title: i.title,
-              subtitle: 'Easy · ${i.minutes} min · ${i.category}',
-              onTap: () => context.push('/ideas/${i.id}'),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () => context.push('/ideas/${i.id}'),
+                child: Row(
+                  children: [
+                    Image.asset(
+                      i.imageAsset,
+                      width: 104,
+                      height: 104,
+                      fit: BoxFit.cover,
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.all(14),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              i.title,
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
+                            const SizedBox(height: 6),
+                            Text('Easy · ${i.minutes} min · ${i.category}'),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const Padding(
+                      padding: EdgeInsets.all(12),
+                      child: Icon(Icons.chevron_right),
+                    ),
+                  ],
+                ),
+              ),
             ),
           const SizedBox(height: 16),
           OutlinedButton.icon(
@@ -169,16 +205,13 @@ class IdeaDetailPage extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Container(
-            height: 170,
-            decoration: BoxDecoration(
-              color: const Color(0xFFC7F36B),
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Icon(
-              categoryIcon(idea.category),
-              size: 85,
-              color: const Color(0xFF176B4D),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(24),
+            child: Image.asset(
+              idea.imageAsset,
+              height: 230,
+              width: double.infinity,
+              fit: BoxFit.cover,
             ),
           ),
           const SizedBox(height: 20),

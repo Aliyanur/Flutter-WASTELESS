@@ -25,7 +25,6 @@ class _ScannerPageState extends State<ScannerPage> {
   String? image;
   bool busy = false;
   String? suggestion;
-  double? confidence;
 
   Future<void> pick(ImageSource source) async {
     setState(() => busy = true);
@@ -39,7 +38,6 @@ class _ScannerPageState extends State<ScannerPage> {
         setState(() {
           image = file.path;
           suggestion = null;
-          confidence = null;
         });
         await classify(file.path);
       }
@@ -57,60 +55,111 @@ class _ScannerPageState extends State<ScannerPage> {
 
   Future<void> classify(String path) async {
     final labeler = ImageLabeler(
-      options: ImageLabelerOptions(confidenceThreshold: 0.35),
+      options: ImageLabelerOptions(confidenceThreshold: 0.20),
     );
     try {
       final labels = await labeler.processImage(InputImage.fromFilePath(path));
-      final ranked =
-          labels
-              .map(
-                (label) => (
-                  category: _categoryFor(label.label),
-                  score: label.confidence,
-                ),
-              )
-              .where((entry) => entry.category != null)
-              .toList()
-            ..sort((a, b) => b.score.compareTo(a.score));
+      final scores = <String, double>{};
+      for (final label in labels) {
+        final match = _categoryFor(label.label);
+        if (match == null) continue;
+        final (material, weight) = match;
+        scores.update(
+          material,
+          (score) => score + label.confidence * weight,
+          ifAbsent: () => label.confidence * weight,
+        );
+      }
+      final ranked = scores.entries.toList()
+        ..sort((a, b) => b.value.compareTo(a.value));
       if (!mounted) return;
-      if (ranked.isNotEmpty) {
+      if (ranked.isNotEmpty && ranked.first.value >= 0.30) {
         final top = ranked.first;
         setState(() {
-          category = top.category!;
-          suggestion = top.category;
-          confidence = top.score;
+          category = top.key;
+          suggestion = top.key;
         });
       } else {
-        setState(() => suggestion = 'No material match');
+        setState(
+          () => suggestion = 'No clear material match. Please choose below.',
+        );
       }
     } catch (_) {
-      if (mounted) setState(() => suggestion = 'Could not analyze photo');
+      if (mounted) {
+        setState(
+          () =>
+              suggestion = 'Could not analyze photo. Choose a material below.',
+        );
+      }
     } finally {
       await labeler.close();
     }
   }
 
-  String? _categoryFor(String label) {
+  (String, double)? _categoryFor(String label) {
     final value = label.toLowerCase();
-    if (['bottle', 'plastic', 'packaging', 'container'].any(value.contains)) {
-      return 'Plastic';
+    // Material labels outrank object shapes such as “bottle” or “container”.
+    if (['plastic', 'polyethylene', 'pet bottle'].any(value.contains)) {
+      return ('Plastic', 1.0);
     }
-    if (['paper', 'cardboard', 'carton', 'book'].any(value.contains)) {
-      return 'Paper';
+    if (['glass', 'glass bottle', 'glass jar'].any(value.contains)) {
+      return ('Glass', 1.0);
     }
-    if (['glass', 'jar', 'drinking glass'].any(value.contains)) return 'Glass';
-    if (['metal', 'can', 'aluminum', 'tin'].any(value.contains)) return 'Metal';
+    if ([
+      'paper',
+      'cardboard',
+      'carton',
+      'newspaper',
+      'book',
+    ].any(value.contains)) {
+      return ('Paper', 1.0);
+    }
+    if ([
+      'metal',
+      'aluminum',
+      'aluminium',
+      'tin can',
+      'steel',
+    ].any(value.contains)) {
+      return ('Metal', 1.0);
+    }
+    if ([
+      'battery',
+      'electronic',
+      'computer',
+      'mobile phone',
+      'smartphone',
+    ].any(value.contains)) {
+      return ('Electronics', 1.0);
+    }
     if ([
       'food',
       'fruit',
       'vegetable',
       'plant',
-      'organic',
+      'flower',
+      'produce',
     ].any(value.contains)) {
-      return 'Organic';
+      return ('Organic', 0.9);
     }
-    if (['battery', 'electronic', 'computer', 'phone'].any(value.contains)) {
-      return 'Electronics';
+    if ([
+      'cloth',
+      'fabric',
+      'textile',
+      'shirt',
+      'clothing',
+      'towel',
+    ].any(value.contains)) {
+      return ('Textile', 0.9);
+    }
+    if (value == 'bottle' || value == 'container' || value == 'jar') {
+      return ('Plastic', 0.35);
+    }
+    if (['packaging', 'wrapper'].any(value.contains)) {
+      return ('Plastic', 0.45);
+    }
+    if (['can'].any(value.contains)) {
+      return ('Metal', 0.45);
     }
     return null;
   }
@@ -176,10 +225,10 @@ class _ScannerPageState extends State<ScannerPage> {
         Text('Confirm material', style: Theme.of(context).textTheme.titleLarge),
         if (suggestion != null)
           Text(
-            suggestion == 'No material match' ||
-                    suggestion == 'Could not analyze photo'
+            suggestion!.startsWith('No clear') ||
+                    suggestion!.startsWith('Could not analyze')
                 ? suggestion!
-                : 'Suggested: $suggestion (${(confidence! * 100).round()}%). Please confirm the material below.',
+                : 'On-device match: $suggestion. Please confirm the material below.',
           ),
         const Text('Choose the category that best fits your item.'),
         const SizedBox(height: 12),
