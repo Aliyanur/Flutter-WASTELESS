@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 510" role="img" aria-label="WASTELESS visual direction moodboard">
+<rect width="960" height="510" rx="24" fill="#F8F7F0"/>
+<g font-family="Arial,sans-serif" fill="#102B23">
+<text x="32" y="44" font-size="14" letter-spacing="3">WASTELESS / VISUAL DIRECTION</text>
+<text x="32" y="86" font-size="34" font-weight="700">Nature in a modern cycle</text>
+<rect x="32" y="110" width="290" height="246" rx="22" fill="#176B4D"/>
+<circle cx="177" cy="225" r="78" fill="#48C78E"/>
+<path d="M116 280q-8-100 95-119 23 101-95 119" fill="#C7F36B"/>
+<path d="M116 280l74-92" stroke="#176B4D" stroke-width="5"/>
+<text x="50" y="338" fill="#fff" font-size="15">Organic forms</text>
+<rect x="338" y="110" width="290" height="246" rx="22" fill="#DCE9D8"/>
+<rect x="377" y="135" width="212" height="190" rx="22" fill="#fff"/>
+<rect x="393" y="151" width="180" height="85" rx="15" fill="#176B4D"/>
+<circle cx="528" cy="194" r="28" fill="#C7F36B"/>
+<rect x="393" y="249" width="180" height="12" rx="6" fill="#48C78E"/>
+<rect x="393" y="272" width="124" height="10" rx="5" fill="#dce9d8"/>
+<text x="356" y="344" font-size="15">Clear mobile hierarchy</text>
+<rect x="644" y="110" width="284" height="246" rx="22" fill="#FF8066"/>
+<path d="M701 265h170l-16 52H717z" fill="#102B23"/>
+<path d="M786 264q-79-32-61-97 68 8 61 97" fill="#176B4D"/>
+<path d="M786 264q-4-85 74-100 2 77-74 100" fill="#C7F36B"/>
+<text x="662" y="338" font-size="15">Reuse illustrations</text>
+<text x="32" y="389" font-size="14" letter-spacing="2">BRAND PALETTE</text>
+</g>
+<g>
+<rect x="32" y="406" width="140" height="70" rx="12" fill="#176B4D"/>
+<rect x="183" y="406" width="140" height="70" rx="12" fill="#48C78E"/>
+<rect x="334" y="406" width="140" height="70" rx="12" fill="#C7F36B"/>
+<rect x="485" y="406" width="140" height="70" rx="12" fill="#FF8066"/>
+<rect x="636" y="406" width="140" height="70" rx="12" fill="#F8F7F0" stroke="#cbd6c9"/>
+<rect x="787" y="406" width="140" height="70" rx="12" fill="#102B23"/>
+</g></svg>

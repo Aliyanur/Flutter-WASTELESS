@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="WASTELESS circular leaf logo">
+<rect width="96" height="96" rx="26" fill="#176B4D"/>
+<path d="M26 54a25 25 0 1 1 44 9" fill="none" stroke="#C7F36B" stroke-width="7" stroke-linecap="round"/>
+<path d="M65 60l7 7 7-10" fill="none" stroke="#C7F36B" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M29 70c0-22 14-35 34-34-1 22-12 34-34 34Z" fill="#48C78E"/>
+<path d="M28 72l24-25" stroke="#102B23" stroke-width="3" stroke-linecap="round"/>
+</svg>
