@@ -44,7 +44,11 @@ abstract final class AppRouter {
         path: '/ideas/:id',
         builder: (_, state) => IdeaDetailPage(id: state.pathParameters['id']!),
       ),
-      GoRoute(path: '/guide', builder: (_, _) => const GuidePage()),
+      GoRoute(
+        path: '/guide',
+        builder: (_, state) =>
+            GuidePage(initialCategory: state.extra as String?),
+      ),
       GoRoute(path: '/map', builder: (_, _) => const MapPage()),
       GoRoute(path: '/impact', builder: (_, _) => const ImpactPage()),
       GoRoute(path: '/history', builder: (_, _) => const HistoryPage()),

@@ -18,7 +18,9 @@ class ResultPage extends ConsumerStatefulWidget {
 
 class _ResultPageState extends ConsumerState<ResultPage> {
   String action = 'Reuse';
+  late String category = widget.draft.category;
   bool saving = false;
+  bool editingMaterial = false;
   late final TextEditingController name = TextEditingController(
     text: '${widget.draft.category} item',
   );
@@ -45,7 +47,7 @@ class _ResultPageState extends ConsumerState<ResultPage> {
             WasteRecord(
               id: id,
               name: name.text.trim(),
-              category: widget.draft.category,
+              category: category,
               action: action,
               date: DateTime.now(),
               image: image,
@@ -91,7 +93,51 @@ class _ResultPageState extends ConsumerState<ResultPage> {
           decoration: const InputDecoration(labelText: 'Item name'),
         ),
         const SizedBox(height: 12),
-        Text('Material · ${widget.draft.category}'),
+        Card(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ListTile(
+                leading: Icon(categoryIcon(category), size: 30),
+                title: Text('Detected material · $category'),
+                subtitle: const Text('You can correct the scan result.'),
+                trailing: IconButton(
+                  tooltip: editingMaterial ? 'Close' : 'Change material',
+                  onPressed: () =>
+                      setState(() => editingMaterial = !editingMaterial),
+                  icon: Icon(
+                    editingMaterial ? Icons.close : Icons.edit_outlined,
+                  ),
+                ),
+              ),
+              if (editingMaterial)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      for (final material in categories)
+                        ChoiceChip(
+                          avatar: Icon(categoryIcon(material), size: 18),
+                          label: Text(material),
+                          selected: category == material,
+                          onSelected: (_) {
+                            final oldDefault = '$category item';
+                            setState(() {
+                              category = material;
+                              if (name.text == oldDefault) {
+                                name.text = '$material item';
+                              }
+                            });
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
         const SizedBox(height: 20),
         Text('Choose an action', style: Theme.of(context).textTheme.titleLarge),
         RadioGroup<String>(
@@ -120,16 +166,26 @@ class _ResultPageState extends ConsumerState<ResultPage> {
               ? 'Browse ideas for a second life.'
               : 'Check the recycling guide and your local collector before disposing of this item.',
         ),
-        if (action == 'Reuse')
-          OutlinedButton(
-            onPressed: () => context.push('/ideas'),
-            child: const Text('Explore ideas'),
+        FilledButton.icon(
+          onPressed: () => context.push(
+            action == 'Reuse' ? '/ideas' : '/guide',
+            extra: action == 'Reuse' ? null : category,
           ),
-        if (action != 'Reuse')
-          OutlinedButton(
-            onPressed: () => context.push('/guide'),
-            child: const Text('Open recycling guide'),
+          icon: Icon(
+            action == 'Reuse'
+                ? Icons.lightbulb_outline
+                : action == 'Recycle'
+                ? Icons.recycling
+                : Icons.health_and_safety_outlined,
           ),
+          label: Text(
+            action == 'Reuse'
+                ? 'Find a reuse idea'
+                : action == 'Recycle'
+                ? 'Show sorting instructions'
+                : 'Show safe disposal advice',
+          ),
+        ),
         const SizedBox(height: 16),
         FilledButton(
           onPressed: saving ? null : save,

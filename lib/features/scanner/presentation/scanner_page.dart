@@ -25,6 +25,7 @@ class _ScannerPageState extends State<ScannerPage> {
   String? image;
   bool busy = false;
   String? suggestion;
+  bool resultOpened = false;
 
   Future<void> pick(ImageSource source) async {
     setState(() => busy = true);
@@ -38,6 +39,7 @@ class _ScannerPageState extends State<ScannerPage> {
         setState(() {
           image = file.path;
           suggestion = null;
+          resultOpened = false;
         });
         await classify(file.path);
       }
@@ -60,6 +62,7 @@ class _ScannerPageState extends State<ScannerPage> {
     try {
       final labels = await labeler.processImage(InputImage.fromFilePath(path));
       final scores = <String, double>{};
+      final confidentScores = <String, double>{};
       for (final label in labels) {
         final match = _categoryFor(label.label);
         if (match == null) continue;
@@ -69,6 +72,13 @@ class _ScannerPageState extends State<ScannerPage> {
           (score) => score + label.confidence * weight,
           ifAbsent: () => label.confidence * weight,
         );
+        if (weight >= 0.9 && label.confidence >= 0.45) {
+          confidentScores.update(
+            material,
+            (score) => score + label.confidence * weight,
+            ifAbsent: () => label.confidence * weight,
+          );
+        }
       }
       final ranked = scores.entries.toList()
         ..sort((a, b) => b.value.compareTo(a.value));
@@ -79,6 +89,17 @@ class _ScannerPageState extends State<ScannerPage> {
           category = top.key;
           suggestion = top.key;
         });
+        final confidentRanked = confidentScores.entries.toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
+        if (confidentRanked.isNotEmpty && !resultOpened) {
+          final detected = confidentRanked.first.key;
+          setState(() {
+            category = detected;
+            suggestion = detected;
+            resultOpened = true;
+          });
+          context.push('/result', extra: ScanDraft(detected, path));
+        }
       } else {
         setState(
           () => suggestion = 'No clear material match. Please choose below.',
@@ -228,7 +249,9 @@ class _ScannerPageState extends State<ScannerPage> {
             suggestion!.startsWith('No clear') ||
                     suggestion!.startsWith('Could not analyze')
                 ? suggestion!
-                : 'On-device match: $suggestion. Please confirm the material below.',
+                : resultOpened
+                ? 'Detected: $suggestion. Recommendations are ready; you can change the material on the next screen.'
+                : 'Possible match: $suggestion. Confirm the material below to get recommendations.',
           ),
         const Text('Choose the category that best fits your item.'),
         const SizedBox(height: 12),

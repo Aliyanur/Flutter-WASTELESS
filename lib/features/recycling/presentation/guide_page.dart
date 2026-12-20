@@ -23,13 +23,20 @@ const guideNotes = {
 };
 
 class GuidePage extends StatefulWidget {
-  const GuidePage({super.key});
+  const GuidePage({super.key, this.initialCategory});
+  final String? initialCategory;
   @override
   State<GuidePage> createState() => _GuidePageState();
 }
 
 class _GuidePageState extends State<GuidePage> {
   String query = '';
+  @override
+  void initState() {
+    super.initState();
+    query = widget.initialCategory ?? '';
+  }
+
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Recycling guide')),

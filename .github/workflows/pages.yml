@@ -2,7 +2,7 @@ name: Publish WASTELESS preview to GitHub Pages
 
 on:
   push:
-    branches: [nurai]
+    branches: [main, nurai]
   workflow_dispatch:
 
 permissions:

@@ -63,5 +63,13 @@ IconData categoryIcon(String category) => switch (category) {
 };
 
 void showMessage(BuildContext context, String text) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(
+      content: Text(text),
+      action: SnackBarAction(
+        label: localize(context, 'Close'),
+        onPressed: () => ScaffoldMessenger.of(context).hideCurrentSnackBar(),
+      ),
+    ),
+  );
 }
