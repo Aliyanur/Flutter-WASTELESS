@@ -45,6 +45,6 @@ WASTELESS — Flutter-приложение для Android и iOS, которое
 
 [План проекта](docs/PROJECT_PLAN.md) и [дизайн-прототип](design/index.html) доступны в репозитории.
 
-Интерактивная веб-демонстрация публикуется из ветки `nurai` на [GitHub Pages](https://aliyanur.github.io/Flutter-WASTELESS/). Она не требует установки приложения.
+Интерактивная веб-демонстрация публикуется из ветки `nurai` на [GitHub Pages](https://aliyanur.github.io/Flutter-WASTELESS/). Она не требует установки приложения. Публикация автоматически запускается при каждом push в `nurai`; состояние можно посмотреть во вкладке Actions.
 
 План живой демонстрации и ответы для защиты: [DEMO_AND_DEFENSE.md](docs/DEMO_AND_DEFENSE.md).
