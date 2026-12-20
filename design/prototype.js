@@ -14,7 +14,7 @@ return '<svg class="art" viewBox="0 0 320 155" role="img" aria-label="Illustrati
 }
 function row(icon,title,sub,n){return '<button class="card row full" style="text-align:left" onclick="go('+n+')"><span class="tile">'+icon+'</span><span class="grow"><strong>'+title+'</strong><br><span class="small">'+sub+'</span></span><span>›</span></button>'}
 function chips(arr){return '<div class="chips">'+arr.map(x=>'<button class="chip '+((current===9?category:filter)===x?'active':'')+'" onclick="setFilter(\''+x+'\')">'+x+'</button>').join('')+'</div>'}
-function setFilter(x){filter=x;render()}
+function setFilter(x){if(current===9){category=x;if(scanPhotoUrl){go(10);return}render();return}filter=x;render()}
 function field(placeholder,type='text'){return '<input class="field" type="'+type+'" placeholder="'+placeholder+'" aria-label="'+placeholder+'">'}
 function back(n){return '<button class="back" onclick="go('+n+')">‹ &nbsp; Back</button>'}
 function title(t,s=''){return '<h2>'+t+'</h2>'+(s?'<p class="muted">'+s+'</p>':'')}
@@ -48,15 +48,15 @@ screen.innerHTML='<div class="phone '+(dark?'dark':'')+'"><div class="status"><s
 }
 function loadScanPhoto(input){const file=input.files&&input.files[0];if(!file)return;if(scanPhotoUrl)URL.revokeObjectURL(scanPhotoUrl);scanPhotoUrl=URL.createObjectURL(file);scanPhotoName=file.name;render()}
 function clearScanPhoto(){if(scanPhotoUrl)URL.revokeObjectURL(scanPhotoUrl);scanPhotoUrl='';scanPhotoName='';render()}
-function notice(t){let old=document.querySelector('#toast');if(old)old.remove();let e=document.createElement('div');e.id='toast';e.className='notice';e.textContent=t;document.querySelector('.content').prepend(e);setTimeout(()=>e.remove(),3500)}
+function notice(t){let old=document.querySelector('#toast');if(old)old.remove();let e=document.createElement('div');e.id='toast';e.className='notice toast';let message=document.createElement('span');message.textContent=t;let close=document.createElement('button');close.type='button';close.className='toast-close';close.setAttribute('aria-label','Dismiss notification');close.textContent='×';close.onclick=()=>e.remove();e.append(message,close);document.querySelector('.content').prepend(e);setTimeout(()=>e.remove(),5000)}
 function points(){return records.reduce((sum,r)=>sum+({Reuse:15,Recycle:10,Dispose:5}[r.action]||0),0)+Array.from(challengeDone).reduce((sum,c)=>sum+(c.startsWith('Reuse')?20:50),0)}
 function togglePassword(visible){const p=document.querySelector('.content input[type=password], .content input[data-password]');if(p){p.dataset.password='true';p.type=visible?'text':'password'}}
 function authDemo(){notice('Design preview · authentication is not connected.');}
-function action(a){selectedAction=a;document.querySelector('#action').innerHTML='<div class="notice">'+({Reuse:'Explore ideas for a second life.',Recycle:'Clean the item and check local acceptance rules.',Dispose:'Check local guidance for safe disposal.'}[a])+'</div>'+(a==='Reuse'?btn('Explore ideas',11,'out full'):'')+'<button class="btn full" onclick="saveAction()">Save action</button>';document.querySelector('#action').scrollIntoView({block:'nearest'})}
+function action(a){selectedAction=a;const destination={Reuse:11,Recycle:13,Dispose:14}[a];const next={Reuse:'Explore reuse ideas',Recycle:'Open sorting guide',Dispose:'Find a safe collection point'}[a];document.querySelector('#action').innerHTML='<div class="notice">'+({Reuse:'Explore ideas for a second life.',Recycle:'Clean the item and check local acceptance rules.',Dispose:'Find a suitable local service for safe disposal.'}[a])+'</div>'+btn(next,destination,'out full')+'<button class="btn full" onclick="saveAction()">Save action</button>';document.querySelector('#action').scrollIntoView({block:'nearest'})}
 function saveAction(){records.push({category,action:selectedAction});saved=true;go(8)}
 function completeChallenge(id){challengeDone.add(id);render();notice('Challenge completed in this prototype.')}
 function completeIdea(){records.push({category:ideas[ideaIndex][1],action:'Reuse'});saved=true;completed=true;render();notice('Project added to history.')}
 function setting(t){notice(t+' · settings preview')}
 const originalFilter=setFilter;
-setFilter=function(x){if(current===9){category=x}else{filter=x;if(current===15)period=x}render()};
+setFilter=function(x){if(current===9){category=x;if(scanPhotoUrl){go(10);return}}else{filter=x;if(current===15)period=x}render()};
 filter=current===9?category:'All';render();
