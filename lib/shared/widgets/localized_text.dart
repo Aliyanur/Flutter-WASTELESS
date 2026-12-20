@@ -88,10 +88,11 @@ const _ru = <String, String>{
   'Explore more': 'Откройте больше',
   'Your saved actions will appear here.':
       'Сохранённые действия появятся здесь.',
-  'Log in or create a local demo profile.':
-      'Войдите или создайте локальный демонстрационный профиль.',
+  'Your WASTELESS account': 'Ваш аккаунт WASTELESS',
+  'Sign in to save your profile and Eco Points.':
+      'Войдите, чтобы сохранять профиль и баллы Eco Points.',
   'Your account is stored on this device.':
-      'Аккаунт хранится на этом устройстве.',
+      'Данные аккаунта защищены Firebase.',
   'What did you do with this item?': 'Что вы сделали с этим предметом?',
 };
 

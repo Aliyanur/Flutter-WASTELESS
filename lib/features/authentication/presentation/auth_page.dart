@@ -44,15 +44,19 @@ class _AuthPageState extends ConsumerState<AuthPage> {
           ? await auth.register(
               name: _nameController.text,
               email: _emailController.text,
+              password: _passwordController.text,
             )
-          : await auth.signIn(email: _emailController.text);
+          : await auth.signIn(
+              email: _emailController.text,
+              password: _passwordController.text,
+            );
       await ref.read(wasteProvider.notifier).rename(user.displayName);
       if (mounted) context.go('/home');
     } catch (_) {
       if (mounted) {
         showMessage(
           context,
-          'Could not save the local demo profile. Try again.',
+          'Authentication failed. Check your details and try again.',
         );
       }
     } finally {
@@ -82,19 +86,9 @@ class _AuthPageState extends ConsumerState<AuthPage> {
               padding: const EdgeInsets.all(24),
               children: [
                 const PageHeading(
-                  'Your local demo profile',
-                  'Save your actions and Eco Points on this device.',
+                  'Your WASTELESS account',
+                  'Sign in to save your profile and Eco Points.',
                 ),
-                Card(
-                  color: Theme.of(context).colorScheme.secondaryContainer,
-                  child: const Padding(
-                    padding: EdgeInsets.all(16),
-                    child: Text(
-                      'Demo mode: Firebase is not connected. This form creates a local test profile only. Passwords are not stored or verified, and this is not secure account authentication.',
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
                 SegmentedButton<_AuthMode>(
                   segments: const [
                     ButtonSegment(
@@ -195,15 +189,11 @@ class _AuthPageState extends ConsumerState<AuthPage> {
                           dimension: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Text(
-                          registering
-                              ? 'Create local profile'
-                              : 'Continue in demo mode',
-                        ),
+                      : Text(registering ? 'Create account' : 'Log in'),
                 ),
                 if (!registering)
                   TextButton(
-                    onPressed: _busy ? null : _showRecoveryInfo,
+                    onPressed: _busy ? null : _sendRecoveryEmail,
                     child: const Text('Forgot password?'),
                   ),
               ],
@@ -214,21 +204,22 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     );
   }
 
-  void _showRecoveryInfo() {
-    showDialog<void>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Password recovery'),
-        content: const Text(
-          'There is no account server in local demo mode, so no reset email can be sent. Enter any valid email and an 8-character password to start a demo session. Passwords are not checked or saved.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Close'),
-          ),
-        ],
-      ),
-    );
+  Future<void> _sendRecoveryEmail() async {
+    final error = _emailError(_emailController.text);
+    if (error != null) {
+      showMessage(context, 'Enter your email address first.');
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await ref
+          .read(demoAuthProvider.notifier)
+          .sendPasswordResetEmail(_emailController.text);
+      if (mounted) showMessage(context, 'Password reset email sent.');
+    } catch (_) {
+      if (mounted) showMessage(context, 'Could not send a reset email.');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
   }
 }

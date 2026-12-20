@@ -140,7 +140,7 @@ class SettingsPage extends ConsumerWidget {
         FeatureTile(
           icon: Icons.logout,
           title: 'Log out',
-          subtitle: 'End the local demo session on this device',
+          subtitle: 'Sign out of your WASTELESS account',
           onTap: () async {
             await ref.read(demoAuthProvider.notifier).signOut();
             if (context.mounted) context.go('/auth');
