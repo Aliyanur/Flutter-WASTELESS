@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import '../../features/authentication/presentation/auth_page.dart';
 import '../../features/challenges/presentation/challenges_page.dart';
 import '../../features/eco_impact/presentation/impact_page.dart';
 import '../../features/history/presentation/history_page.dart';
@@ -20,6 +21,7 @@ abstract final class AppRouter {
     routes: [
       GoRoute(path: '/splash', builder: (_, _) => const SplashPage()),
       GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
+      GoRoute(path: '/auth', builder: (_, _) => const AuthPage()),
       ShellRoute(
         builder: (_, state, child) =>
             AppShell(location: state.uri.path, child: child),

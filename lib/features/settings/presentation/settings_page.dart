@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/widgets/page_parts.dart';
+import '../../../shared/providers/demo_auth_provider.dart';
 import '../../../shared/providers/preferences_provider.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -63,6 +64,15 @@ class SettingsPage extends ConsumerWidget {
           title: 'Onboarding',
           subtitle: 'View the introduction again',
           onTap: () => context.push('/onboarding'),
+        ),
+        FeatureTile(
+          icon: Icons.logout,
+          title: 'Log out',
+          subtitle: 'End the local demo session on this device',
+          onTap: () async {
+            await ref.read(demoAuthProvider.notifier).signOut();
+            if (context.mounted) context.go('/auth');
+          },
         ),
       ],
     ),

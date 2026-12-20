@@ -64,7 +64,7 @@ WASTELESS — мобильный помощник для сокращения б
 | ID | Требование |
 |---|---|
 | FR01 | Сохранять завершение onboarding |
-| FR02 | Поддерживать вход, регистрацию и выход |
+| FR02 | Поддерживать явно обозначенный local demo sign-in/register/logout; защищённая Firebase-аутентификация остаётся будущей интеграцией |
 | FR03 | Получать фото из камеры и галереи с обработкой отказа |
 | FR04 | Позволять вручную выбрать категорию |
 | FR05 | Показывать рекомендации и сохранять выбранное действие |
@@ -82,19 +82,19 @@ Android и iOS, адаптивные экраны, SafeArea, поддержка 
 
 ## 8. Архитектура
 
-Предлагается Feature-first с Riverpod и интерфейсами репозиториев. Presentation содержит страницы и виджеты. Application координирует действия и состояние. Domain содержит модели и правила. Data реализует хранение и сетевые запросы.
+Текущая реализация использует feature-first структуру, GoRouter, Riverpod Notifier providers и SharedPreferences. Для карты UI вызывает HTTP-клиент к Nominatim/Overpass. Отдельные repository/domain слои и Firebase в текущем приложении не реализованы.
 
 ```mermaid
 flowchart TD
-  UI[Flutter UI] --> P[Riverpod providers]
-  P --> A[Application logic]
-  A --> R[Repository interfaces]
-  R --> L[Local storage]
-  R --> F[Firebase]
-  R --> M[Map data API]
+  UI[Flutter UI] --> N[GoRouter navigation]
+  UI --> P[Riverpod Notifier providers]
+  P --> L[SharedPreferences local data]
+  UI --> M[HTTP map requests]
+  M --> O[OpenStreetMap Nominatim and Overpass]
+  P -. future integration .-> F[Firebase]
 ```
 
-Локальный режим хранит профиль на устройстве и явно обозначается как демонстрационный. Firebase режим предполагает настроенный проект, реальную авторизацию и облачные записи.
+Локальный режим хранит профиль на устройстве и явно обозначается как демонстрационный. Firebase требует настроенного проекта и проверки конфигурации Android/iOS; подключение не входит в текущую реализацию.
 
 ## 9. Предлагаемая структура
 

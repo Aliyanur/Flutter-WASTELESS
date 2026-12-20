@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/widgets/page_parts.dart';
+import '../../../shared/providers/demo_auth_provider.dart';
 import '../../../shared/providers/waste_provider.dart';
 
 class ProfilePage extends ConsumerWidget {
@@ -9,6 +10,7 @@ class ProfilePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(wasteProvider);
+    final user = ref.watch(demoAuthProvider);
     return SafeArea(
       child: ListView(
         padding: const EdgeInsets.all(20),
@@ -28,6 +30,7 @@ class ProfilePage extends ConsumerWidget {
                     data.name,
                     style: Theme.of(context).textTheme.headlineSmall,
                   ),
+                  if (user != null) Text(user.email),
                   Text(
                     '${data.points} Eco Points · Level ${data.points ~/ 100 + 1}',
                   ),
@@ -63,6 +66,9 @@ class ProfilePage extends ConsumerWidget {
                       );
                       if (result != null) {
                         await ref.read(wasteProvider.notifier).rename(result);
+                        await ref
+                            .read(demoAuthProvider.notifier)
+                            .rename(result);
                       }
                     },
                     child: const Text('Edit profile'),

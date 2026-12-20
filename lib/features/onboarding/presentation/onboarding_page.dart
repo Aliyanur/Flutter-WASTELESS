@@ -17,10 +17,15 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     'Give Things a Second Life.',
     'Every Action Matters.',
   ];
+  static const descriptions = [
+    'Get practical guidance for choosing what to do with everyday household items.',
+    'Explore simple projects that turn common items into something useful again.',
+    'Record reuse and recycling actions, complete challenges, and earn Eco Points.',
+  ];
 
   Future<void> finish() async {
     await ref.read(preferencesProvider).setBool('onboardingDone', true);
-    if (mounted) context.go('/home');
+    if (mounted) context.go('/auth');
   }
 
   @override
@@ -43,6 +48,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
             ),
             const SizedBox(height: 16),
             Text('Step ${page + 1} of ${titles.length}'),
+            const SizedBox(height: 12),
+            LinearProgressIndicator(value: (page + 1) / titles.length),
+            const SizedBox(height: 16),
+            Text(
+              descriptions[page],
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyLarge,
+            ),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () {
