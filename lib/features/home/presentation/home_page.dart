@@ -140,6 +140,15 @@ class HomePage extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 16),
+          Text(
+            'A small change, a lighter footprint',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'WASTELESS helps you identify everyday items, find a better next step and keep track of your progress.',
+          ),
+          const SizedBox(height: 16),
           Text('Explore more', style: Theme.of(context).textTheme.titleLarge),
           FeatureTile(
             icon: Icons.menu_book_outlined,
@@ -158,6 +167,36 @@ class HomePage extends ConsumerWidget {
             title: 'Challenges',
             subtitle: 'Practical steps and Eco Points',
             onTap: () => context.go('/challenges'),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Second Life inspiration',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          const SizedBox(height: 10),
+          SizedBox(
+            height: 156,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: const [
+                _InspirationCard(
+                  title: 'Bottle planter',
+                  image: 'assets/images/bottle_planter.jpg',
+                ),
+                _InspirationCard(
+                  title: 'Jar organizer',
+                  image: 'assets/images/jar_organizer.jpg',
+                ),
+                _InspirationCard(
+                  title: 'Cleaning cloths',
+                  image: 'assets/images/cleaning_cloths.jpg',
+                ),
+                _InspirationCard(
+                  title: 'Cardboard tray',
+                  image: 'assets/images/cardboard_tray.jpg',
+                ),
+              ],
+            ),
           ),
           FeatureTile(
             icon: Icons.map_outlined,
@@ -188,4 +227,47 @@ class HomePage extends ConsumerWidget {
       ),
     );
   }
+}
+
+class _InspirationCard extends StatelessWidget {
+  const _InspirationCard({required this.title, required this.image});
+  final String title;
+  final String image;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(right: 10),
+    child: SizedBox(
+      width: 145,
+      child: Card(
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => context.go('/ideas'),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(image, fit: BoxFit.cover),
+              Align(
+                alignment: Alignment.bottomCenter,
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(9),
+                  color: AppColors.dark.withValues(alpha: .76),
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }

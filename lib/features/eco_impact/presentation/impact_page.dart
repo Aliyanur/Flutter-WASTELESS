@@ -43,6 +43,13 @@ class _ImpactPageState extends ConsumerState<ImpactPage> {
       if (index >= 0 && index < count) buckets[index]++;
     }
     final maximum = buckets.fold<int>(1, (a, b) => b > a ? b : a);
+    final reuseCount = data.records.where((r) => r.action == 'Reuse').length;
+    final recycleCount = data.records
+        .where((r) => r.action == 'Recycle')
+        .length;
+    final disposeCount = data.records
+        .where((r) => r.action == 'Dispose')
+        .length;
     return Scaffold(
       appBar: AppBar(title: const Text('Eco Impact')),
       body: ListView(
@@ -50,8 +57,58 @@ class _ImpactPageState extends ConsumerState<ImpactPage> {
         children: [
           const PageHeading(
             'Your impact',
-            'Progress calculated from your saved actions.',
+            'Small everyday choices add up. Track the things you reuse, recycle and keep out of the bin.',
           ),
+          Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [AppColors.forest, Color(0xFF397B5C)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(26),
+            ),
+            child: Row(
+              children: [
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'YOUR ECO JOURNEY',
+                        style: TextStyle(
+                          color: AppColors.lime,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.1,
+                        ),
+                      ),
+                      SizedBox(height: 8),
+                      Text(
+                        'Make less waste.\nMake every action count.',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                CircleAvatar(
+                  radius: 34,
+                  backgroundColor: AppColors.lime,
+                  child: Icon(
+                    Icons.eco_outlined,
+                    size: 36,
+                    color: AppColors.forest,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
           SegmentedButton<bool>(
             segments: const [
               ButtonSegment(value: false, label: Text('Week')),
@@ -132,6 +189,78 @@ class _ImpactPageState extends ConsumerState<ImpactPage> {
           const Text(
             'Each bar represents one day. Points are game rewards, not measured CO₂ savings.',
           ),
+          const SizedBox(height: 22),
+          Text(
+            'How you made a difference',
+            style: Theme.of(context).textTheme.titleLarge,
+          ),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  SizedBox(
+                    width: 130,
+                    height: 130,
+                    child: PieChart(
+                      PieChartData(
+                        centerSpaceRadius: 30,
+                        sectionsSpace: 3,
+                        sections: [
+                          PieChartSectionData(
+                            value:
+                                reuseCount == 0 &&
+                                    recycleCount == 0 &&
+                                    disposeCount == 0
+                                ? 1
+                                : reuseCount.toDouble(),
+                            color: AppColors.forest,
+                            radius: 20,
+                            title: '',
+                          ),
+                          PieChartSectionData(
+                            value: recycleCount.toDouble(),
+                            color: AppColors.fresh,
+                            radius: 20,
+                            title: '',
+                          ),
+                          PieChartSectionData(
+                            value: disposeCount.toDouble(),
+                            color: AppColors.coral,
+                            radius: 20,
+                            title: '',
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _ImpactLegend(
+                          color: AppColors.forest,
+                          label: 'Reused',
+                          count: reuseCount,
+                        ),
+                        _ImpactLegend(
+                          color: AppColors.fresh,
+                          label: 'Recycled',
+                          count: recycleCount,
+                        ),
+                        _ImpactLegend(
+                          color: AppColors.coral,
+                          label: 'Disposed safely',
+                          count: disposeCount,
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
           FilledButton.icon(
             onPressed: () => context.push('/history'),
@@ -142,4 +271,27 @@ class _ImpactPageState extends ConsumerState<ImpactPage> {
       ),
     );
   }
+}
+
+class _ImpactLegend extends StatelessWidget {
+  const _ImpactLegend({
+    required this.color,
+    required this.label,
+    required this.count,
+  });
+  final Color color;
+  final String label;
+  final int count;
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      children: [
+        CircleAvatar(radius: 5, backgroundColor: color),
+        const SizedBox(width: 8),
+        Expanded(child: Text(label)),
+        Text('$count', style: const TextStyle(fontWeight: FontWeight.w700)),
+      ],
+    ),
+  );
 }

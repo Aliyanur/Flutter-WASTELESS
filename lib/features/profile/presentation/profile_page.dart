@@ -20,38 +20,36 @@ class ProfilePage extends ConsumerStatefulWidget {
 class _ProfilePageState extends ConsumerState<ProfilePage> {
   bool photoBusy = false;
 
-  Future<void> editName(String currentName) async {
-    final controller = TextEditingController(text: currentName);
-    final result = await showDialog<String>(
+  Future<void> clearPersonalDetails() async {
+    final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('Edit profile'),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          maxLength: 40,
-          textCapitalization: TextCapitalization.words,
-          decoration: const InputDecoration(labelText: 'Display name'),
+        title: const Text('Clear profile details?'),
+        content: const Text(
+          'This removes your profile photo, bio, location and contact details. Your activity history stays saved.',
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
+            onPressed: () => Navigator.pop(dialogContext, false),
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () {
-              final value = controller.text.trim();
-              if (value.isNotEmpty) Navigator.pop(dialogContext, value);
-            },
-            child: const Text('Save'),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Clear details'),
           ),
         ],
       ),
     );
-    controller.dispose();
-    if (result == null) return;
-    await ref.read(wasteProvider.notifier).rename(result);
-    await ref.read(authProvider.notifier).rename(result);
+    if (confirmed != true || !mounted) return;
+    final oldPath = ref.read(wasteProvider).avatarPath;
+    await ref
+        .read(wasteProvider.notifier)
+        .updateProfile(name: 'Norai', bio: '', location: '', contact: '');
+    await ref.read(wasteProvider.notifier).setAvatar(null);
+    if (oldPath != null) {
+      final file = File(oldPath);
+      if (await file.exists()) await file.delete();
+    }
   }
 
   Future<void> choosePhoto() async {
@@ -188,11 +186,37 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                     Text(user.email, textAlign: TextAlign.center),
                   ],
                   TextButton.icon(
-                    onPressed: () => editName(data.name),
+                    onPressed: () => context.push('/profile/edit'),
                     icon: const Icon(Icons.edit_outlined),
                     label: const Text('Edit profile'),
                   ),
                   const Divider(height: 28),
+                  if (data.bio.isNotEmpty ||
+                      data.location.isNotEmpty ||
+                      data.contact.isNotEmpty) ...[
+                    if (data.bio.isNotEmpty)
+                      ListTile(
+                        leading: const Icon(Icons.notes_outlined),
+                        title: const Text('About me'),
+                        subtitle: Text(data.bio),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    if (data.location.isNotEmpty)
+                      ListTile(
+                        leading: const Icon(Icons.place_outlined),
+                        title: const Text('Location'),
+                        subtitle: Text(data.location),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    if (data.contact.isNotEmpty)
+                      ListTile(
+                        leading: const Icon(Icons.contact_mail_outlined),
+                        title: const Text('Contact'),
+                        subtitle: Text(data.contact),
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    const Divider(height: 24),
+                  ],
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
@@ -232,21 +256,25 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
                   leading: const Icon(Icons.inventory_2_outlined),
                   title: const Text('Items tracked'),
                   trailing: Text('${data.records.length}'),
+                  onTap: () => context.push('/profile/activity/tracked'),
                 ),
                 ListTile(
                   leading: const Icon(Icons.replay_outlined),
                   title: const Text('Items reused'),
                   trailing: Text('$reused'),
+                  onTap: () => context.push('/profile/activity/reuse'),
                 ),
                 ListTile(
                   leading: const Icon(Icons.recycling_outlined),
                   title: const Text('Items recycled'),
                   trailing: Text('$recycled'),
+                  onTap: () => context.push('/profile/activity/recycle'),
                 ),
                 ListTile(
                   leading: const Icon(Icons.favorite_outline),
                   title: const Text('Saved ideas'),
                   trailing: Text('${data.favorites.length}'),
+                  onTap: () => context.push('/profile/saved-ideas'),
                 ),
               ],
             ),
@@ -256,6 +284,11 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
             title: 'Eco Impact',
             subtitle: 'Activity and progress',
             onTap: () => context.push('/impact'),
+          ),
+          TextButton.icon(
+            onPressed: clearPersonalDetails,
+            icon: const Icon(Icons.delete_outline),
+            label: const Text('Clear personal profile details'),
           ),
           FeatureTile(
             icon: Icons.history,
@@ -273,6 +306,121 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
       ),
     );
   }
+}
+
+class EditProfilePage extends ConsumerStatefulWidget {
+  const EditProfilePage({super.key});
+
+  @override
+  ConsumerState<EditProfilePage> createState() => _EditProfilePageState();
+}
+
+class _EditProfilePageState extends ConsumerState<EditProfilePage> {
+  late final name = TextEditingController(text: ref.read(wasteProvider).name);
+  late final bio = TextEditingController(text: ref.read(wasteProvider).bio);
+  late final location = TextEditingController(
+    text: ref.read(wasteProvider).location,
+  );
+  late final contact = TextEditingController(
+    text: ref.read(wasteProvider).contact,
+  );
+  bool saving = false;
+
+  @override
+  void dispose() {
+    name.dispose();
+    bio.dispose();
+    location.dispose();
+    contact.dispose();
+    super.dispose();
+  }
+
+  Future<void> save() async {
+    if (name.text.trim().isEmpty || saving) return;
+    setState(() => saving = true);
+    try {
+      await ref
+          .read(wasteProvider.notifier)
+          .updateProfile(
+            name: name.text.trim(),
+            bio: bio.text.trim(),
+            location: location.text.trim(),
+            contact: contact.text.trim(),
+          );
+      if (mounted) {
+        setState(() => saving = false);
+        context.pop();
+      }
+    } catch (_) {
+      if (mounted) showMessage(context, 'Could not save profile. Try again.');
+      if (mounted) setState(() => saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Edit profile')),
+    body: ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        const PageHeading(
+          'Your details',
+          'Add only the information you want to show on your profile.',
+        ),
+        TextField(
+          controller: name,
+          maxLength: 40,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(
+            labelText: 'Name',
+            prefixIcon: Icon(Icons.person_outline),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: bio,
+          maxLength: 160,
+          maxLines: 4,
+          decoration: const InputDecoration(
+            labelText: 'About me',
+            alignLabelWithHint: true,
+            prefixIcon: Icon(Icons.notes_outlined),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: location,
+          maxLength: 60,
+          decoration: const InputDecoration(
+            labelText: 'City or location',
+            prefixIcon: Icon(Icons.place_outlined),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: contact,
+          maxLength: 100,
+          keyboardType: TextInputType.emailAddress,
+          decoration: const InputDecoration(
+            labelText: 'Contact (optional)',
+            prefixIcon: Icon(Icons.contact_mail_outlined),
+          ),
+        ),
+        const SizedBox(height: 20),
+        FilledButton.icon(
+          onPressed: saving ? null : save,
+          icon: saving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Icon(Icons.check),
+          label: Text(saving ? 'Saving…' : 'Save profile'),
+        ),
+      ],
+    ),
+  );
 }
 
 class _ProfileStat extends StatelessWidget {

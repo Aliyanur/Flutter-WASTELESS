@@ -26,6 +26,14 @@ class WasteStore extends Notifier<WasteData> {
     state.copy(records: state.records.where((r) => r.id != id).toList()),
   );
   Future<void> rename(String name) => _save(state.copy(name: name));
+  Future<void> updateProfile({
+    required String name,
+    required String bio,
+    required String location,
+    required String contact,
+  }) => _save(
+    state.copy(name: name, bio: bio, location: location, contact: contact),
+  );
   Future<void> setAvatar(String? path) =>
       _save(state.copy(avatarPath: path, removeAvatar: path == null));
   Future<void> favorite(String id) => _save(
@@ -39,4 +47,8 @@ class WasteStore extends Notifier<WasteData> {
     if (state.rewards.containsKey(key)) return;
     await _save(state.copy(rewards: {...state.rewards, key: points}));
   }
+
+  Future<void> completeIdea(String id) => state.completedIdeas.contains(id)
+      ? Future.value()
+      : _save(state.copy(completedIdeas: [...state.completedIdeas, id]));
 }

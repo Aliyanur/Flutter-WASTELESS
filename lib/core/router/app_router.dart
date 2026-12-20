@@ -7,6 +7,7 @@ import '../../features/home/presentation/home_page.dart';
 import '../../features/map/presentation/map_page.dart';
 import '../../features/onboarding/presentation/onboarding_page.dart';
 import '../../features/profile/presentation/profile_page.dart';
+import '../../features/profile/presentation/profile_detail_pages.dart';
 import '../../features/recycling/presentation/guide_page.dart';
 import '../../features/reuse_ideas/presentation/ideas_page.dart';
 import '../../features/scanner/presentation/scanner_page.dart';
@@ -30,14 +31,23 @@ abstract final class AppRouter {
           GoRoute(path: '/scanner', builder: (_, _) => const ScannerPage()),
           GoRoute(
             path: '/ideas',
-            builder: (_, state) =>
-                IdeasPage(initialCategory: state.extra as String?),
+            builder: (_, state) => IdeasPage(
+              initialCategory: state.extra as String?,
+              initialCompleted:
+                  state.uri.queryParameters['completed'] == 'true',
+              initialFavoritesOnly:
+                  state.uri.queryParameters['favorites'] == 'true',
+            ),
           ),
           GoRoute(
             path: '/challenges',
             builder: (_, _) => const ChallengesPage(),
           ),
           GoRoute(path: '/profile', builder: (_, _) => const ProfilePage()),
+          GoRoute(
+            path: '/profile/edit',
+            builder: (_, _) => const EditProfilePage(),
+          ),
         ],
       ),
       GoRoute(
@@ -47,6 +57,15 @@ abstract final class AppRouter {
       GoRoute(
         path: '/ideas/:id',
         builder: (_, state) => IdeaDetailPage(id: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: '/profile/saved-ideas',
+        builder: (_, _) => const SavedIdeasPage(),
+      ),
+      GoRoute(
+        path: '/profile/activity/:kind',
+        builder: (_, state) =>
+            ProfileActivityPage(kind: state.pathParameters['kind']!),
       ),
       GoRoute(
         path: '/guide',

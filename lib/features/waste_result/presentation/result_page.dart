@@ -61,7 +61,7 @@ class _ResultPageState extends ConsumerState<ResultPage> {
           );
       if (mounted) {
         showMessage(context, 'Action saved to history');
-        context.go('/home');
+        context.pop();
       }
     } catch (_) {
       if (mounted) {

@@ -6,7 +6,6 @@ import 'package:image_picker/image_picker.dart';
 import 'package:google_mlkit_image_labeling/google_mlkit_image_labeling.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/page_parts.dart';
-import '../../../shared/models/waste_data.dart';
 
 class ScanDraft {
   const ScanDraft(this.category, this.image, {this.detectedAs});
@@ -22,7 +21,6 @@ class ScannerPage extends StatefulWidget {
 }
 
 class _ScannerPageState extends State<ScannerPage> {
-  String category = 'Plastic';
   String? image;
   bool busy = false;
   String? suggestion;
@@ -64,7 +62,6 @@ class _ScannerPageState extends State<ScannerPage> {
     );
     try {
       final labels = await labeler.processImage(InputImage.fromFilePath(path));
-      final scores = <String, double>{};
       final confidentScores = <String, double>{};
       String? detectedLabel;
       for (final label in labels) {
@@ -72,11 +69,6 @@ class _ScannerPageState extends State<ScannerPage> {
         if (match == null) continue;
         final (material, weight) = match;
         detectedLabel ??= label.label;
-        scores.update(
-          material,
-          (score) => score + label.confidence * weight,
-          ifAbsent: () => label.confidence * weight,
-        );
         if (weight >= 0.55 && label.confidence >= 0.60) {
           confidentScores.update(
             material,
@@ -85,35 +77,25 @@ class _ScannerPageState extends State<ScannerPage> {
           );
         }
       }
-      final ranked = scores.entries.toList()
+      final confidentRanked = confidentScores.entries.toList()
         ..sort((a, b) => b.value.compareTo(a.value));
       if (!mounted) return;
-      if (ranked.isNotEmpty && ranked.first.value >= 0.30) {
-        final top = ranked.first;
+      if (confidentRanked.isNotEmpty && !resultOpened) {
+        final detected = confidentRanked.first.key;
         setState(() {
-          category = top.key;
-          suggestion = top.key;
+          suggestion = detected;
+          resultOpened = true;
+          invalidPhotoMessage = null;
         });
-        final confidentRanked = confidentScores.entries.toList()
-          ..sort((a, b) => b.value.compareTo(a.value));
-        if (confidentRanked.isNotEmpty && !resultOpened) {
-          final detected = confidentRanked.first.key;
-          setState(() {
-            category = detected;
-            suggestion = detected;
-            resultOpened = true;
-            invalidPhotoMessage = null;
-          });
-          context.push(
-            '/result',
-            extra: ScanDraft(detected, path, detectedAs: detectedLabel),
-          );
-        }
+        context.push(
+          '/result',
+          extra: ScanDraft(detected, path, detectedAs: detectedLabel),
+        );
       } else {
         setState(() {
           suggestion = 'This photo does not clearly show a reusable item.';
           invalidPhotoMessage =
-              'Try a closer, well-lit photo of one item, or choose a category manually.';
+              'This image does not clearly match a recyclable or reusable item. Try again with one item centered, in focus, and well lit.';
         });
       }
     } catch (_) {
@@ -121,7 +103,7 @@ class _ScannerPageState extends State<ScannerPage> {
         setState(() {
           suggestion = 'This photo could not be analyzed.';
           invalidPhotoMessage =
-              'Try another image or choose a category manually.';
+              'Try another clear photo with one item centered in the frame.';
         });
       }
     } finally {
@@ -286,38 +268,27 @@ class _ScannerPageState extends State<ScannerPage> {
               isThreeLine: true,
             ),
           ),
-        Text('Confirm material', style: Theme.of(context).textTheme.titleLarge),
+        Text(
+          'Automatic identification',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
         if (suggestion != null && invalidPhotoMessage == null)
           Text(
             invalidPhotoMessage != null
                 ? suggestion!
                 : resultOpened
                 ? 'Detected: $suggestion. Recommendations are ready; you can change the material on the next screen.'
-                : 'Possible match: $suggestion. Confirm the material below to get recommendations.',
+                : 'Possible match: $suggestion. Identifying your item…',
           ),
-        const Text('Choose the category that best fits your item.'),
-        const SizedBox(height: 12),
-        Wrap(
-          spacing: 8,
-          children: categories
-              .map(
-                (c) => ChoiceChip(
-                  avatar: Icon(categoryIcon(c), size: 18),
-                  label: Text(c),
-                  selected: category == c,
-                  onSelected: (_) => setState(() => category = c),
-                ),
-              )
-              .toList(),
-        ),
-        const SizedBox(height: 24),
-        FilledButton(
-          onPressed: busy
-              ? null
-              : () =>
-                    context.push('/result', extra: ScanDraft(category, image)),
-          child: const Text('See recommendations'),
-        ),
+        if (invalidPhotoMessage != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: OutlinedButton.icon(
+              onPressed: busy ? null : () => pick(ImageSource.camera),
+              icon: const Icon(Icons.camera_alt_outlined),
+              label: const Text('Retake photo'),
+            ),
+          ),
       ],
     ),
   );

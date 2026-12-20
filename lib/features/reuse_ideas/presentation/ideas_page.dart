@@ -83,8 +83,15 @@ const ideas = [
 ];
 
 class IdeasPage extends ConsumerStatefulWidget {
-  const IdeasPage({super.key, this.initialCategory});
+  const IdeasPage({
+    super.key,
+    this.initialCategory,
+    this.initialCompleted = false,
+    this.initialFavoritesOnly = false,
+  });
   final String? initialCategory;
+  final bool initialCompleted;
+  final bool initialFavoritesOnly;
   @override
   ConsumerState<IdeasPage> createState() => _IdeasPageState();
 }
@@ -92,10 +99,13 @@ class IdeasPage extends ConsumerStatefulWidget {
 class _IdeasPageState extends ConsumerState<IdeasPage> {
   String query = '', category = 'All';
   bool favoritesOnly = false;
+  late bool showingCompleted;
 
   @override
   void initState() {
     super.initState();
+    showingCompleted = widget.initialCompleted;
+    favoritesOnly = widget.initialFavoritesOnly;
     if (widget.initialCategory != null &&
         [
           'Plastic',
@@ -109,9 +119,11 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
 
   @override
   Widget build(BuildContext context) {
-    final favorites = ref.watch(wasteProvider).favorites;
+    final data = ref.watch(wasteProvider);
+    final favorites = data.favorites;
     final visible = ideas.where(
       (i) =>
+          data.completedIdeas.contains(i.id) == showingCompleted &&
           (category == 'All' || i.category == category) &&
           (!favoritesOnly || favorites.contains(i.id)) &&
           i.title.toLowerCase().contains(query.toLowerCase()),
@@ -124,6 +136,24 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
             'Second Life',
             'Creative projects for everyday objects.',
           ),
+          SegmentedButton<bool>(
+            segments: const [
+              ButtonSegment(
+                value: false,
+                icon: Icon(Icons.explore_outlined),
+                label: Text('Ideas'),
+              ),
+              ButtonSegment(
+                value: true,
+                icon: Icon(Icons.task_alt),
+                label: Text('Completed'),
+              ),
+            ],
+            selected: {showingCompleted},
+            onSelectionChanged: (value) =>
+                setState(() => showingCompleted = value.first),
+          ),
+          const SizedBox(height: 12),
           TextField(
             decoration: const InputDecoration(
               hintText: 'Search ideas',
@@ -150,7 +180,13 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
           ),
           const SizedBox(height: 12),
           if (visible.isEmpty)
-            const Text('No matching ideas. Try another filter.'),
+            Text(
+              showingCompleted
+                  ? 'Your completed projects will appear here.'
+                  : favoritesOnly
+                  ? 'No saved ideas yet. Tap the heart on an idea to save it here.'
+                  : 'No matching ideas. Try another filter.',
+            ),
           for (final i in visible)
             Card(
               clipBehavior: Clip.antiAlias,
@@ -175,15 +211,41 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
                               style: Theme.of(context).textTheme.titleMedium,
                             ),
                             const SizedBox(height: 6),
-                            Text('Easy · ${i.minutes} min · ${i.category}'),
+                            Text(
+                              showingCompleted
+                                  ? 'Completed · ${i.category}'
+                                  : 'Easy · ${i.minutes} min · ${i.category}',
+                            ),
                           ],
                         ),
                       ),
                     ),
-                    const Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Icon(Icons.chevron_right),
+                    IconButton(
+                      tooltip: favorites.contains(i.id)
+                          ? 'Remove from favorites'
+                          : 'Save to favorites',
+                      onPressed: () async {
+                        try {
+                          await ref.read(wasteProvider.notifier).favorite(i.id);
+                        } catch (_) {
+                          if (context.mounted) {
+                            showMessage(
+                              context,
+                              'Could not save favorite. Try again.',
+                            );
+                          }
+                        }
+                      },
+                      icon: Icon(
+                        favorites.contains(i.id)
+                            ? Icons.favorite
+                            : Icons.favorite_border,
+                        color: favorites.contains(i.id)
+                            ? Theme.of(context).colorScheme.error
+                            : null,
+                      ),
                     ),
+                    const Icon(Icons.chevron_right),
                   ],
                 ),
               ),
@@ -215,7 +277,9 @@ class IdeaDetailPage extends ConsumerWidget {
       return const Scaffold(body: Center(child: Text('Idea not found')));
     }
     final idea = matches.first;
-    final favorite = ref.watch(wasteProvider).favorites.contains(id);
+    final data = ref.watch(wasteProvider);
+    final favorite = data.favorites.contains(id);
+    final completed = data.completedIdeas.contains(id);
     return Scaffold(
       appBar: AppBar(title: const Text('Project details')),
       body: ListView(
@@ -247,30 +311,40 @@ class IdeaDetailPage extends ConsumerWidget {
               title: Text(idea.steps[n]),
             ),
           OutlinedButton.icon(
-            onPressed: () => ref.read(wasteProvider.notifier).favorite(id),
+            onPressed: () async {
+              try {
+                await ref.read(wasteProvider.notifier).favorite(id);
+              } catch (_) {
+                if (context.mounted) {
+                  showMessage(context, 'Could not save favorite. Try again.');
+                }
+              }
+            },
             icon: Icon(favorite ? Icons.favorite : Icons.favorite_border),
             label: Text(favorite ? 'Remove favorite' : 'Save favorite'),
           ),
           FilledButton(
-            onPressed: () async {
-              final now = DateTime.now();
-              await ref
-                  .read(wasteProvider.notifier)
-                  .add(
-                    WasteRecord(
-                      id: now.microsecondsSinceEpoch.toString(),
-                      name: idea.title,
-                      category: idea.category,
-                      action: 'Reuse',
-                      date: now,
-                    ),
-                  );
-              if (context.mounted) {
-                showMessage(context, 'Project added to history');
-                context.go('/home');
-              }
-            },
-            child: const Text('Mark complete'),
+            onPressed: completed
+                ? null
+                : () async {
+                    final now = DateTime.now();
+                    final store = ref.read(wasteProvider.notifier);
+                    await store.completeIdea(id);
+                    await store.add(
+                      WasteRecord(
+                        id: now.microsecondsSinceEpoch.toString(),
+                        name: idea.title,
+                        category: idea.category,
+                        action: 'Reuse',
+                        date: now,
+                      ),
+                    );
+                    if (context.mounted) {
+                      showMessage(context, 'Project marked completed');
+                      context.go('/ideas?completed=true');
+                    }
+                  },
+            child: Text(completed ? 'Completed' : 'Mark complete'),
           ),
         ],
       ),
