@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:wasteless/shared/widgets/localized_text.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/widgets/page_parts.dart';
@@ -23,6 +24,38 @@ class SettingsPage extends ConsumerWidget {
             value: ref.watch(settingsProvider) == ThemeMode.dark,
             onChanged: (value) =>
                 ref.read(settingsProvider.notifier).setDark(value),
+          ),
+        ),
+        FeatureTile(
+          icon: Icons.language,
+          title: 'Language',
+          subtitle: ref.watch(localeProvider).languageCode == 'ru'
+              ? 'Русский'
+              : 'English',
+          onTap: () => showDialog<void>(
+            context: context,
+            builder: (dialogContext) => AlertDialog(
+              title: const Text('Language'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListTile(
+                    title: const Text('English'),
+                    onTap: () async {
+                      await ref.read(localeProvider.notifier).setLanguage('en');
+                      if (dialogContext.mounted) Navigator.pop(dialogContext);
+                    },
+                  ),
+                  ListTile(
+                    title: const Text('Русский'),
+                    onTap: () async {
+                      await ref.read(localeProvider.notifier).setLanguage('ru');
+                      if (dialogContext.mounted) Navigator.pop(dialogContext);
+                    },
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
         Card(

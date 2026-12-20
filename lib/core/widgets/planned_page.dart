@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
+import 'package:wasteless/shared/widgets/localized_text.dart';
 import 'package:go_router/go_router.dart';
 
 // Routes exist before their feature screens are implemented.

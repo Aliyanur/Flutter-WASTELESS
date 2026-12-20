@@ -14,6 +14,8 @@ class WastelessApp extends ConsumerWidget {
     theme: AppTheme.light,
     darkTheme: AppTheme.dark,
     themeMode: ref.watch(settingsProvider),
+    locale: ref.watch(localeProvider),
+    supportedLocales: const [Locale('en'), Locale('ru')],
     routerConfig: AppRouter.router,
   );
 }

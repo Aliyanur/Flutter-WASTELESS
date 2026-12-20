@@ -11,6 +11,19 @@ final settingsProvider = NotifierProvider<AppSettings, ThemeMode>(
   AppSettings.new,
 );
 
+final localeProvider = NotifierProvider<AppLocale, Locale>(AppLocale.new);
+
+class AppLocale extends Notifier<Locale> {
+  @override
+  Locale build() =>
+      Locale(ref.watch(preferencesProvider).getString('appLanguage') ?? 'en');
+
+  Future<void> setLanguage(String code) async {
+    await ref.read(preferencesProvider).setString('appLanguage', code);
+    state = Locale(code);
+  }
+}
+
 class AppSettings extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:wasteless/shared/widgets/localized_text.dart';
 
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.child, required this.location});
@@ -23,23 +24,26 @@ class AppShell extends StatelessWidget {
       bottomNavigationBar: NavigationBar(
         selectedIndex: index < 0 ? 0 : index,
         onDestinationSelected: (i) => context.go(paths[i]),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.home_outlined), label: 'Home'),
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.center_focus_strong),
-            label: 'Scan',
+            icon: const Icon(Icons.home_outlined),
+            label: localize(context, 'Home'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.eco_outlined),
-            label: 'Explore',
+            icon: const Icon(Icons.center_focus_strong),
+            label: localize(context, 'Scan'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.flag_outlined),
-            label: 'Challenges',
+            icon: const Icon(Icons.eco_outlined),
+            label: localize(context, 'Explore'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            label: 'Profile',
+            icon: const Icon(Icons.flag_outlined),
+            label: localize(context, 'Challenges'),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline),
+            label: localize(context, 'Profile'),
           ),
         ],
       ),
