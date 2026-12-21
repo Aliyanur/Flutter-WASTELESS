@@ -1,50 +1,35 @@
 # WASTELESS
 
-Don't Throw It Away. Give It Another Life.
+**Give everyday items another life.**
 
-WASTELESS — Flutter-приложение для Android и iOS, которое помогает выбирать способ обращения с бытовыми предметами.
+WASTELESS is a Flutter app that helps people reuse and recycle household items. Take a photo or choose one from your gallery. The app tries to identify the item and gives you advice.
 
-## Возможности
+## What you can do
 
-- Фото через камеру или галерею. При ясной метке ML Kit сразу открываются рекомендации; категорию можно исправить. Если совпадение неясное, приложение предлагает выбрать материал вручную.
-- Регистрация, вход и восстановление пароля через Firebase Authentication (email/password).
-- История действий, поиск, фильтрация, сортировка и удаление.
-- Каталог идей с фотографиями, инструкциями, избранным и отметкой выполнения.
-- Справочник сортировки и карта пунктов из OpenStreetMap.
-- Ежедневные и еженедельные задания с однократными наградами.
-- Статистика по сохранённым действиям, графики за неделю и месяц.
-- Локальный профиль и светлая и тёмная темы.
+- Scan an item with a photo.
+- Read recycling and safe disposal tips.
+- Find ideas to reuse old items.
+- Save ideas and track completed projects.
+- Take part in challenges and earn points.
+- View your activity and profile.
+- Find local collection points on a map.
 
-## Запуск
+Photo recognition may not always be correct. Local recycling rules can be different, so check them in your area.
 
-Нужны Flutter SDK с Dart 3.11 или совместимее и инструменты выбранной платформы.
+## Run the app
 
-1. Выполните `flutter pub get`.
-2. Проверьте среду командой `flutter doctor`.
-3. Подключите устройство или запустите эмулятор.
-4. Найдите его через `flutter devices`.
-5. Запустите `flutter run -d <device-id>`.
+You need Flutter and an Android or iOS device or emulator.
 
-Для карты нужен интернет. Поиск использует Nominatim, пункты загружаются через Overpass, подложка предоставляется OpenStreetMap. Данные о принимаемых материалах могут быть неполными. Уточняйте правила у местного оператора.
+```bash
+flutter pub get
+flutter devices
+flutter run
+```
 
-## Архитектура
+You can also choose a device with `flutter run -d DEVICE_ID`.
 
-`lib/features/` содержит экраны по функциям. `lib/core/` содержит маршруты, тему и общие виджеты. `lib/shared/` содержит модели и Riverpod providers. Локальные данные сохраняются через SharedPreferences, фотографии копируются в папку документов приложения.
+## Data
 
-Вход и регистрация используют Firebase Authentication. Имя профиля, фото, история и баллы сохраняются локально на устройстве; облачная синхронизация этих данных не подключена.
+The app uses Firebase for email sign-in. Your profile, photos, saved ideas, points, and activity are stored on your device. They are not synced to the cloud.
 
-Баллы за Reuse, Recycle и Dispose составляют 15, 10 и 5. Баллы заданий начисляются один раз за период. Уровень повышается каждые 100 баллов. Баллы не являются измерением выбросов CO₂.
-
-## Проверка
-
-`flutter analyze` завершился без ошибок после изменений. Сборку релиза Android/iOS и проверку камеры на физическом устройстве в этой среде не выполнял. Источники фото и лицензии: [IMAGE_CREDITS.md](assets/IMAGE_CREDITS.md). Дополнительные заметки есть в [журнале](DEVELOPMENT_LOG.md).
-
-## Ограничения
-
-Имя профиля, фото, история и баллы хранятся локально; Firebase Authentication обеспечивает вход по email и паролю. ML Kit на устройстве использует общую модель визуальных меток, а не специальную модель сортировки. Уверенная метка открывает рекомендацию автоматически; материал можно исправить. Если фото не похоже на один понятный предмет, приложение сообщает об этом и предлагает переснять его или выбрать категорию вручную. Правила приёма отходов зависят от местного оператора. Уведомления локальные. Оценки массы и CO₂ не рассчитываются без измерений. Физическая камера и текущая сборка релиза на устройствах отдельно не подтверждены.
-
-[План проекта](docs/PROJECT_PLAN.md) и [дизайн-прототип](design/index.html) доступны в репозитории.
-
-Интерактивная веб-демонстрация публикуется из ветки `nurai` на [GitHub Pages](https://aliyanur.github.io/Flutter-WASTELESS/). Она не требует установки приложения. Публикация автоматически запускается при каждом push в `nurai`; состояние можно посмотреть во вкладке Actions.
-
-План живой демонстрации и ответы для защиты: [DEMO_AND_DEFENSE.md](docs/DEMO_AND_DEFENSE.md).
+The app is built with Flutter and Dart. Main app code is in the `lib` folder.
