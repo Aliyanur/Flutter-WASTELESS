@@ -24,6 +24,7 @@ class _Challenge {
   final IconData icon;
 }
 
+/// Раздел ежедневных и недельных заданий с активным и завершённым списком.
 class ChallengesPage extends ConsumerStatefulWidget {
   const ChallengesPage({super.key});
 
@@ -35,6 +36,7 @@ class _ChallengesPageState extends ConsumerState<ChallengesPage> {
   bool showingCompleted = false;
   final Set<String> busyChallenges = {};
 
+  /// Начисляет баллы и переносит задание в завершённые.
   Future<void> complete(_Challenge task) async {
     if (busyChallenges.contains(task.key)) return;
     setState(() => busyChallenges.add(task.key));

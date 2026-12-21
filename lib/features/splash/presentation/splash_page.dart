@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/providers/preferences_provider.dart';
 
+/// Проверяет сохранённое состояние и направляет пользователя дальше.
 class SplashPage extends ConsumerWidget {
   const SplashPage({super.key});
 

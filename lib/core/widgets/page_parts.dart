@@ -2,6 +2,7 @@ import 'package:flutter/material.dart' hide Text;
 import 'package:wasteless/shared/widgets/localized_text.dart';
 import '../theme/app_theme.dart';
 
+/// Единый заголовок страницы с названием и коротким пояснением.
 class PageHeading extends StatelessWidget {
   const PageHeading(this.title, this.subtitle, {super.key});
   final String title, subtitle;
@@ -19,6 +20,7 @@ class PageHeading extends StatelessWidget {
   );
 }
 
+/// Карточка-ссылка для перехода к функции приложения.
 class FeatureTile extends StatelessWidget {
   const FeatureTile({
     super.key,

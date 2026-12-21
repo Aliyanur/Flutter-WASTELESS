@@ -12,6 +12,7 @@ const categories = [
 ];
 const actions = ['Reuse', 'Recycle', 'Dispose'];
 
+/// Описывает одно действие с предметом и начисляемые за него баллы.
 class WasteRecord {
   const WasteRecord({
     required this.id,
@@ -48,6 +49,7 @@ class WasteRecord {
   );
 }
 
+/// Содержит локальный профиль, историю, избранное и прогресс пользователя.
 class WasteData {
   const WasteData({
     this.name = 'Norai',
@@ -105,6 +107,8 @@ class WasteData {
     'rewards': rewards,
     'completedIdeas': completedIdeas,
   });
+
+  /// Восстанавливает сохранённые данные, поддерживая старый формат профиля.
   factory WasteData.decode(String value) {
     final j = jsonDecode(value) as Map<String, dynamic>;
     return WasteData(

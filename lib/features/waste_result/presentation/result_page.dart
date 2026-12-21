@@ -22,6 +22,7 @@ String _recommendedAction(String category) => switch (category) {
   _ => 'Recycle',
 };
 
+/// Показывает результат распознавания и сохраняет действие в историю.
 class _ResultPageState extends ConsumerState<ResultPage> {
   late String action = _recommendedAction(widget.draft.category);
   late String category = widget.draft.category;
@@ -36,6 +37,7 @@ class _ResultPageState extends ConsumerState<ResultPage> {
     super.dispose();
   }
 
+  /// Копирует фото в папку приложения и добавляет запись в локальную историю.
   Future<void> save() async {
     if (saving || name.text.trim().isEmpty) return;
     setState(() => saving = true);

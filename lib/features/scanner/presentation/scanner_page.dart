@@ -7,6 +7,7 @@ import 'package:google_mlkit_image_labeling/google_mlkit_image_labeling.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/page_parts.dart';
 
+/// Передаёт распознанную категорию и фото на экран рекомендаций.
 class ScanDraft {
   const ScanDraft(this.category, this.image, {this.detectedAs});
   final String category;
@@ -14,6 +15,7 @@ class ScanDraft {
   final String? detectedAs;
 }
 
+/// Экран выбора камеры или галереи и автоматического распознавания предмета.
 class ScannerPage extends StatefulWidget {
   const ScannerPage({super.key});
   @override
@@ -27,6 +29,7 @@ class _ScannerPageState extends State<ScannerPage> {
   bool resultOpened = false;
   String? invalidPhotoMessage;
 
+  /// Открывает выбранный источник фото и запускает распознавание снимка.
   Future<void> pick(ImageSource source) async {
     setState(() => busy = true);
     try {
@@ -56,6 +59,7 @@ class _ScannerPageState extends State<ScannerPage> {
     }
   }
 
+  /// Сопоставляет подписи ML Kit с материалами и открывает рекомендации.
   Future<void> classify(String path) async {
     final labeler = ImageLabeler(
       options: ImageLabelerOptions(confidenceThreshold: 0.20),

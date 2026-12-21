@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/waste_data.dart';
 import 'preferences_provider.dart';
 
+/// Даёт экранам доступ к локальному профилю, записям и наградам.
 final wasteProvider = NotifierProvider<WasteStore, WasteData>(WasteStore.new);
 
+/// Изменяет пользовательские данные и сохраняет их в SharedPreferences.
 class WasteStore extends Notifier<WasteData> {
   @override
   WasteData build() {
@@ -12,6 +14,7 @@ class WasteStore extends Notifier<WasteData> {
     return WasteData.decode(raw);
   }
 
+  /// Записывает новое состояние; обновляет интерфейс только после сохранения.
   Future<void> _save(WasteData data) async {
     final ok = await ref
         .read(preferencesProvider)

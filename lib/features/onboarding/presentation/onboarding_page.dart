@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../shared/providers/preferences_provider.dart';
 
+/// Знакомит пользователя с основными возможностями WASTELESS.
 class OnboardingPage extends ConsumerStatefulWidget {
   const OnboardingPage({super.key});
 
@@ -24,6 +25,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
     'Record reuse and recycling actions, complete challenges, and earn Eco Points.',
   ];
 
+  /// Сохраняет завершение знакомства и открывает главный экран.
   Future<void> finish() async {
     await ref.read(preferencesProvider).setBool('onboardingDone', true);
     if (mounted) context.go('/auth');

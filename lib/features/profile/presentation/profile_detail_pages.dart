@@ -8,6 +8,7 @@ import '../../../core/widgets/page_parts.dart';
 import '../../../shared/providers/waste_provider.dart';
 import '../../reuse_ideas/presentation/ideas_page.dart';
 
+/// Отдельная страница избранного, открываемая из профиля.
 class SavedIdeasPage extends ConsumerWidget {
   const SavedIdeasPage({super.key});
 
@@ -69,6 +70,7 @@ class SavedIdeasPage extends ConsumerWidget {
   }
 }
 
+/// Показывает записи профиля, отфильтрованные по выбранному действию.
 class ProfileActivityPage extends ConsumerWidget {
   const ProfileActivityPage({super.key, required this.kind});
   final String kind;

@@ -2,7 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 
-// Scalable illustration for the scan card and welcome screen.
+// Рисует масштабируемую эко-иллюстрацию для главного экрана и сканера.
 class EcoArt extends StatelessWidget {
   const EcoArt({super.key});
   @override

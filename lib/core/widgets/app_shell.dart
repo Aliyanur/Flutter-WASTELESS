@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wasteless/shared/widgets/localized_text.dart';
 
+/// Показывает выбранный экран и нижнюю навигацию по основным разделам.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.child, required this.location});
 

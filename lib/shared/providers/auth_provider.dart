@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-/// Firebase email/password account state for the signed-in user.
+/// Хранит состояние входа и выполняет операции Firebase Authentication.
 final authProvider = NotifierProvider<AuthStore, AppUser?>(AuthStore.new);
 
 class AppUser {
@@ -13,6 +13,7 @@ class AppUser {
   final String displayName;
 }
 
+/// Обрабатывает регистрацию, вход, выход и восстановление пароля.
 class AuthStore extends Notifier<AppUser?> {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 

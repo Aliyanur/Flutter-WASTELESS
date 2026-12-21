@@ -10,6 +10,7 @@ import '../../../core/widgets/page_parts.dart';
 import '../../../shared/providers/auth_provider.dart';
 import '../../../shared/providers/waste_provider.dart';
 
+/// Главная страница профиля, статистики и переходов к личным данным.
 class ProfilePage extends ConsumerStatefulWidget {
   const ProfilePage({super.key});
 
@@ -20,6 +21,7 @@ class ProfilePage extends ConsumerStatefulWidget {
 class _ProfilePageState extends ConsumerState<ProfilePage> {
   bool photoBusy = false;
 
+  /// Удаляет фото и личные поля профиля, оставляя историю действий.
   Future<void> clearPersonalDetails() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -52,6 +54,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
     }
   }
 
+  /// Устанавливает фотографию профиля из камеры или галереи.
   Future<void> choosePhoto() async {
     final choice = await showModalBottomSheet<String>(
       context: context,
@@ -308,6 +311,7 @@ class _ProfilePageState extends ConsumerState<ProfilePage> {
   }
 }
 
+/// Экран редактирования имени, описания, города и контакта.
 class EditProfilePage extends ConsumerStatefulWidget {
   const EditProfilePage({super.key});
 
@@ -335,6 +339,7 @@ class _EditProfilePageState extends ConsumerState<EditProfilePage> {
     super.dispose();
   }
 
+  /// Проверяет имя, сохраняет поля профиля и возвращается назад.
   Future<void> save() async {
     if (name.text.trim().isEmpty || saving) return;
     setState(() => saving = true);

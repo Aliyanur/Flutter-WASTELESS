@@ -7,6 +7,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/page_parts.dart';
 import '../../../shared/providers/waste_provider.dart';
 
+/// Строит графики активности по сохранённой истории пользователя.
 class ImpactPage extends ConsumerStatefulWidget {
   const ImpactPage({super.key});
   @override

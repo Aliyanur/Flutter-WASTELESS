@@ -5,6 +5,7 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'shared/providers/preferences_provider.dart';
 
+/// Создаёт приложение, применяет сохранённую тему и язык интерфейса.
 class WastelessApp extends ConsumerWidget {
   const WastelessApp({super.key});
 

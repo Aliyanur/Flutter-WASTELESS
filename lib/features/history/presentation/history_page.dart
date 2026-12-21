@@ -6,6 +6,7 @@ import '../../../core/widgets/page_parts.dart';
 import '../../../shared/models/waste_data.dart';
 import '../../../shared/providers/waste_provider.dart';
 
+/// Ищет, сортирует, показывает и удаляет сохранённые действия пользователя.
 class HistoryPage extends ConsumerStatefulWidget {
   const HistoryPage({super.key});
   @override
@@ -16,6 +17,7 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   String query = '', filter = 'All';
   bool newest = true;
 
+  /// Показывает сведения о записи и позволяет удалить её вместе с фото.
   Future<void> detail(WasteRecord record) async {
     await showDialog<void>(
       context: context,

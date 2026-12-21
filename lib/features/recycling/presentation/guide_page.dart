@@ -22,6 +22,7 @@ const guideNotes = {
       'Use a designated battery collection point. Keep loose terminals separated and ask the collector about damaged batteries.',
 };
 
+/// Показывает правила подготовки и сортировки разных материалов.
 class GuidePage extends StatefulWidget {
   const GuidePage({super.key, this.initialCategory});
   final String? initialCategory;

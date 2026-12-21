@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'shared/providers/preferences_provider.dart';
 
+/// Инициализирует Firebase и локальные настройки перед запуском приложения.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp();

@@ -202,6 +202,7 @@ const _ru = <String, String>{
   'What did you do with this item?': 'Что вы сделали с этим предметом?',
 };
 
+/// Заменяет стандартный Text и показывает перевод для выбранного языка.
 class Text extends m.StatelessWidget {
   const Text(
     this.data, {

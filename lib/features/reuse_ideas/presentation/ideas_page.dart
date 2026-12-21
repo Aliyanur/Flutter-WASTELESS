@@ -6,6 +6,7 @@ import '../../../core/widgets/page_parts.dart';
 import '../../../shared/models/waste_data.dart';
 import '../../../shared/providers/waste_provider.dart';
 
+/// Данные одной идеи: материал, фото, описание и шаги проекта.
 class Idea {
   const Idea(
     this.id,
@@ -82,6 +83,7 @@ const ideas = [
   ),
 ];
 
+/// Показывает проекты повторного использования с поиском и фильтрами.
 class IdeasPage extends ConsumerStatefulWidget {
   const IdeasPage({
     super.key,
@@ -267,6 +269,7 @@ class _IdeasPageState extends ConsumerState<IdeasPage> {
   }
 }
 
+/// Показывает подробности проекта, избранное и отметку о завершении.
 class IdeaDetailPage extends ConsumerWidget {
   const IdeaDetailPage({super.key, required this.id});
   final String id;

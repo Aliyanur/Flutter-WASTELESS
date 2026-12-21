@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-// Bootstrap supplies the platform preferences instance.
+// Главная точка входа передаёт сюда локальное хранилище настроек.
 final preferencesProvider = Provider<SharedPreferences>(
   (ref) => throw UnimplementedError('Preferences must be provided at startup'),
 );
@@ -13,6 +13,7 @@ final settingsProvider = NotifierProvider<AppSettings, ThemeMode>(
 
 final localeProvider = NotifierProvider<AppLocale, Locale>(AppLocale.new);
 
+/// Загружает выбранный язык и сохраняет его после изменения.
 class AppLocale extends Notifier<Locale> {
   @override
   Locale build() =>
@@ -24,6 +25,7 @@ class AppLocale extends Notifier<Locale> {
   }
 }
 
+/// Управляет светлой и тёмной темой, сохраняя выбор пользователя.
 class AppSettings extends Notifier<ThemeMode> {
   @override
   ThemeMode build() {

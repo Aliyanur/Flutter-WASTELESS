@@ -8,6 +8,7 @@ import '../../../shared/providers/preferences_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../shared/services/reminder_service.dart';
 
+/// Позволяет менять тему, язык, напоминания и читать справочную информацию.
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
   @override
@@ -150,6 +151,7 @@ class SettingsPage extends ConsumerWidget {
     ),
   );
 
+  /// Открывает короткую справку в диалоговом окне.
   void info(BuildContext context, String title, String body) {
     showDialog<void>(
       context: context,

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+/// Хранит общие цвета, отступы и оформление экранов приложения.
 abstract final class AppColors {
   static const forest = Color(0xFF176B4D);
   static const fresh = Color(0xFF48C78E);

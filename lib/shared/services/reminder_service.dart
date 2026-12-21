@@ -3,6 +3,7 @@ import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
+/// Настраивает локальные уведомления-напоминания о сортировке.
 class ReminderService {
   ReminderService._();
   static final instance = ReminderService._();
@@ -24,6 +25,7 @@ class ReminderService {
     _ready = true;
   }
 
+  /// Запрашивает разрешение и планирует ежедневное напоминание.
   Future<bool> enableDaily() async {
     await initialize();
     final android = _plugin

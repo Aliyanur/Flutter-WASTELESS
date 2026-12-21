@@ -9,6 +9,7 @@ import '../../../shared/providers/waste_provider.dart';
 
 enum _AuthMode { signIn, register }
 
+/// Экран создания аккаунта, входа и отправки письма для сброса пароля.
 class AuthPage extends ConsumerStatefulWidget {
   const AuthPage({super.key});
 
@@ -35,6 +36,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     super.dispose();
   }
 
+  /// Проверяет форму и выполняет выбранную операцию входа или регистрации.
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     setState(() => _busy = true);
@@ -204,6 +206,7 @@ class _AuthPageState extends ConsumerState<AuthPage> {
     );
   }
 
+  /// Отправляет письмо Firebase для восстановления доступа к аккаунту.
   Future<void> _sendRecoveryEmail() async {
     final error = _emailError(_emailController.text);
     if (error != null) {

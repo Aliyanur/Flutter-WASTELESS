@@ -8,6 +8,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/widgets/page_parts.dart';
 
+/// Модель пункта приёма с координатами и принимаемыми материалами.
 class CollectionPoint {
   const CollectionPoint(this.name, this.position, this.materials);
   final String name;
@@ -15,6 +16,7 @@ class CollectionPoint {
   final String materials;
 }
 
+/// Ищет пункты сортировки на карте или рядом с текущим местоположением.
 class MapPage extends StatefulWidget {
   const MapPage({super.key});
   @override
@@ -35,6 +37,7 @@ class _MapPageState extends State<MapPage> {
     super.dispose();
   }
 
+  /// Загружает точки карты и, при необходимости, определяет местоположение.
   Future<void> load({bool locate = false}) async {
     if (busy) return;
     setState(() {

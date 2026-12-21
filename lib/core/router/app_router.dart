@@ -16,6 +16,7 @@ import '../../features/splash/presentation/splash_page.dart';
 import '../../features/waste_result/presentation/result_page.dart';
 import '../widgets/app_shell.dart';
 
+/// Собирает маршруты экранов и общую нижнюю панель приложения.
 abstract final class AppRouter {
   static final router = GoRouter(
     initialLocation: '/splash',

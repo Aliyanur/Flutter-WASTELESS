@@ -7,6 +7,7 @@ import '../../../core/widgets/eco_art.dart';
 import '../../../core/widgets/page_parts.dart';
 import '../../../shared/providers/waste_provider.dart';
 
+/// Главный экран: быстрый запуск сканера, прогресс и идеи для пользователя.
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
   @override
